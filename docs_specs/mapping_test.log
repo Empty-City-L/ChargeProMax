@@ -1,0 +1,90 @@
+[meas] in=13.97V/1.39A/19W T=36.8 od=10100110 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.000A V2=0.29 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[card] 2C -> 未启用 (I=0.00A V=0.3V)
+[flush] calls=60(+10) px=1495K(+118K) last_area=(242,62)-(482,213) heap int=153K ps=7254K
+[card] 2C -> 运行中 (I=0.15A V=5.1V)
+[ui] lv idle 85%
+[flush] calls=77(+17) px=1601K(+105K) last_area=(353,298)-(435,350) heap int=153K ps=7254K
+[flush] calls=89(+12) px=1662K(+61K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[meas] in=13.92V/1.79A/25W T=36.9 od=10100F10 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 3.135A 2C 1.565A V2=5.29 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=96(+7) px=1700K(+38K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[flush] calls=101(+5) px=1733K(+32K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[ui] lv idle 97%
+[flush] calls=106(+5) px=1766K(+32K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[meas] in=13.92V/1.79A/25W T=37.3 od=10100F10 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 3.135A 2C 1.562A V2=5.29 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=110(+4) px=1795K(+29K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[flush] calls=119(+9) px=1841K(+45K) last_area=(353,298)-(435,350) heap int=153K ps=7254K
+[card] 2C -> 未启用 (I=0.00A V=0.1V)
+[ui] lv idle 95%
+[meas] in=14.09V/0.09A/1W T=37.4 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.057A V2=5.12 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=135(+16) px=1947K(+106K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[flush] calls=142(+7) px=1984K(+37K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[card] 2C -> 运行中 (I=0.00A V=0.1V)
+[flush] calls=154(+12) px=2078K(+93K) last_area=(353,153)-(435,205) heap int=153K ps=7254K
+[meas] in=14.09V/0.07A/1W T=36.9 od=10100F10 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 3.145A 2C 0.060A V2=5.29 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[ui] lv idle 98%
+[flush] calls=164(+10) px=2121K(+43K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[flush] calls=174(+10) px=2178K(+56K) last_area=(353,298)-(435,350) heap int=153K ps=7254K
+[card] 2C -> 未启用 (I=0.00A V=5.3V)
+[flush] calls=189(+15) px=2275K(+96K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[meas] in=14.10V/0.03A/0W T=36.9 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.057A V2=5.12 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=193(+4) px=2304K(+29K) last_area=(607,11)-(683,59) heap int=153K ps=7254K
+[ui] lv idle 98%
+[flush] calls=196(+3) px=2329K(+25K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[flush] calls=200(+4) px=2358K(+29K) last_area=(52,346)-(363,372) heap int=153K ps=7254K
+[meas] in=14.10V/0.03A/0W T=36.7 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=204(+4) px=2387K(+29K) last_area=(52,346)-(363,372) heap int=154K ps=7254K
+[ui] lv idle 99%
+[flush] calls=207(+3) px=2412K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.10V/0.03A/0W T=36.5 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=211(+4) px=2441K(+29K) last_area=(607,11)-(683,59) heap int=155K ps=7254K
+[flush] calls=214(+3) px=2467K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=218(+4) px=2496K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[ui] lv idle 98%
+[meas] in=14.10V/0.03A/0W T=36.4 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=221(+3) px=2521K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=225(+4) px=2550K(+29K) last_area=(607,11)-(683,59) heap int=155K ps=7254K
+[flush] calls=228(+3) px=2575K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.03A/0W T=36.3 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[ui] lv idle 98%
+[flush] calls=232(+4) px=2604K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=235(+3) px=2630K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.03A/0W T=36.2 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=238(+3) px=2655K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[ui] lv idle 99%
+[flush] calls=241(+3) px=2680K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=245(+4) px=2709K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.03A/0W T=36.1 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.060A V2=5.12 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=248(+3) px=2734K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=252(+4) px=2764K(+29K) last_area=(789,11)-(883,59) heap int=155K ps=7254K
+[ui] lv idle 99%
+[flush] calls=255(+3) px=2790K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.03A/0W T=36.1 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.045A V2=5.11 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=259(+4) px=2819K(+29K) last_area=(607,11)-(683,59) heap int=155K ps=7254K
+[flush] calls=262(+3) px=2844K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[ui] lv idle 99%
+[meas] in=14.09V/0.02A/0W T=35.9 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.043A V2=5.11 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=266(+4) px=2873K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=269(+3) px=2898K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=272(+3) px=2923K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.02A/0W T=35.8 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.035A V2=5.11 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[ui] lv idle 98%
+[flush] calls=276(+4) px=2953K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=279(+3) px=2978K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=282(+3) px=3003K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.02A/0W T=35.8 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.035A V2=5.11 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=286(+4) px=3032K(+29K) last_area=(607,11)-(683,59) heap int=155K ps=7254K
+[ui] lv idle 99%
+[flush] calls=289(+3) px=3057K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.02A/0W T=35.7 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.035A V2=5.11 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=292(+3) px=3083K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=297(+5) px=3115K(+32K) last_area=(607,11)-(683,59) heap int=155K ps=7254K
+[ui] lv idle 98%
+[flush] calls=301(+4) px=3145K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.02A/0W T=35.6 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.037A V2=5.12 | 3A 0.000A 3C 0.002A V3=5.08 | 4A 0.000A 4C 0.000A V4=5.12
+[flush] calls=303(+2) px=3161K(+16K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=306(+3) px=3187K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[ui] lv idle 99%
+[flush] calls=309(+3) px=3212K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[meas] in=14.09V/0.02A/0W T=35.6 od=10100510 | 1A 0.000A 1C 0.000A V1=5.16 | 2A 0.000A 2C 0.037A V2=5.11 | 3A 0.000A 3C 0.000A V3=5.08 | 4A 0.000A 4C 0.002A V4=5.12
+[flush] calls=312(+3) px=3237K(+25K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
+[flush] calls=316(+4) px=3266K(+29K) last_area=(52,346)-(363,372) heap int=155K ps=7254K
