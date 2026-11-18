@@ -1,0 +1,12 @@
+# 构建产物（可随时重新生成）
+idf/build/
+idf/managed_components/
+build.log
+__pycache__/
+
+# 固件 bin 归档走 dist/ 目录管理，不进 git（单个 6MB，避免仓库膨胀）
+dist/
+
+# 临时文件
+served_check.html
+*.log

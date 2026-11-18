@@ -1,0 +1,60 @@
+# ChargeProMax 屏幕测试 — 原生 ESP-IDF v6.1 移植
+# 板：ESP32-S3 N16R8（16MB QIO flash + 8MB OPI PSRAM；esptool flash_id 实测 16MB，
+# 原厂 0x0 引导头 spi_size 也声明 16MB → 分区表可以铺满整片，不必动 0x0）
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+# 分区表自定义：app0=factory@0x10000 铺到 15MB（V97 起），后面要塞图片/字库资产都够用。
+# 只刷 0x8000(表) + 0x10000(app)，nvs(0x9000) 与 0x0 引导都不碰。
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# PSRAM：OPI 120MHz（DTR，核心时钟 240M）——V71-120M 起用，给 RGB DMA/
+# bounce 补货/UI 渲染更多带宽。
+# 风险：120M 在 OCT 模式下是实验特性；本板 flash=Boya 0x68 不在温感重调
+# 白名单，必须关闭 TEMPERATURE_SENSOR（开了会启动 abort）。官方注明的
+# ±20°C 温漂风险无软件对策，若出现随机重启/死机，把下面改回 80M 即可：
+#   # CONFIG_SPIRAM_SPEED_120M is not set
+#   CONFIG_SPIRAM_SPEED_80M=y
+#   CONFIG_SPIRAM_SPEED=80
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_120M=y
+# CONFIG_SPIRAM_TIMING_TUNING_POINT_VIA_TEMPERATURE_SENSOR is not set
+CONFIG_SPIRAM_USE_MALLOC=y
+# 主任务栈（绘图循环在 app_main 里跑）
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# 串口控制台走 UART0（板载 CH340），普通运行日志使用 115200
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_LWIP_SNTP_MAX_SERVERS=3
+# V76：为了 32 行 bounce（48KB 内部 RAM），LVGL 内存池改用 libc malloc：
+# 128KB 静态池不再占 .bss，大块分配走 PSRAM（SPIRAM_MALLOC_ALWAYSINTERNAL=16KB）。
+# 代价：LVGL 对象分配/渲染略慢（切页稍慢），换回 ~128KB 内部 RAM。
+CONFIG_LV_USE_CLIB_MALLOC=y
+# 下面这项在 CLIB malloc 下不生效，保留仅为对照
+# CONFIG_LV_MEM_SIZE_KILOBYTES=128
+# TLS 握手内存放 PSRAM（内部 RAM 只剩 ~67K，天气拉取走 HTTPS 需要）
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# =====================================================================
+# V71（2026-11-02）参照 1211lala/esp-rgb-panel-480x480 的抗偏移配方
+# =====================================================================
+# CPU 240MHz：缩短 LVGL 渲染/缓存回写的突发时长，少跟 RGB DMA 抢 PSRAM
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# ICache/Rodata 搬到 PSRAM：官方 Troubleshooting "LCD screen drift" 指定解法，
+# 让 RGB DMA 少被 SPI0 flash 取指/取常量挤占（参考工程同款两项）
+CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y
+CONFIG_SPIRAM_RODATA=y
+# LCD/GDMA ISR 进 IRAM：bounce 补货 ISR 不再因 cache miss 迟到，
+# 不触发驱动的“EOF 亏空自愈重启”（自愈重启本身会把帧顶像素重发 → 偏移/细线）。
+CONFIG_LCD_RGB_ISR_IRAM_SAFE=y
+
+# RGB DMA：单帧缓冲 + 5 行 bounce buffer（panel_lcd.cpp），不开 VBlank 强制重启。
+# bounce 把 DMA 与 PSRAM 延迟解耦；分带写入只负责防撕裂。
+# 备选：若想按参考工程用 10 行 bounce，可改 panel_lcd.cpp 的 5*kPanelW 为
+# 10*kPanelW（内部 RAM 会多占 7.5KB，WiFi 紧张时勿改）。
+
+# V81：Web 后台是轮询型 UI，10 个 socket 太容易饿死（浏览器 keep-alive 挂两个就没位子了）。
+# 配合"每个响应都 Connection: close"，把上限抬到 16 留余量。
+CONFIG_LWIP_MAX_SOCKETS=16
