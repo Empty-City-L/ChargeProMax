@@ -1,0 +1,26 @@
+# Gradle / Android local state
+.gradle/
+.kotlin/
+.idea/
+build/
+app/build/
+local.properties
+*.iml
+# Signing and release artifacts
+keystore/
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.apk
+*.aab
+release/
+backups/
+# Logs, captures and Python caches
+*.log
+docs/
+__pycache__/
+*.pyc
+.env*
