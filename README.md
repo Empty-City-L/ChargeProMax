@@ -1,5 +1,16 @@
 # ChargeProMax_New — 新建固件工程
 
+> **同一项目分支导航**
+
+| 分支 | 内容 |
+|---|---|
+| `main` | 当前默认主线（ChargeProMax 桌面终端） |
+| `app-android` | Android 原生控制端（Kotlin / Jetpack Compose） |
+| `firmware-v1.0`、`firmware-v1.0-120psram` | 早期 v1.0 与 120 MHz PSRAM 变体 |
+| `firmware-v1.1` ~ `firmware-v1.4` | 后续固件版本快照，最新为 v1.4 |
+
+各分支保留独立工程结构；在 GitHub 的分支下拉框或 Branches 页面即可切换。
+
 > 当前固件（板上）：`CPM-SCRTEST-IDF-20261024-v13` — 点屏测试 + **实时时钟（P9）+ Web 后台**（`idf/` 工程，38Hz）
 > PlatformIO 版最新为 `CPM-SCRTEST-20261024-v7`（备用工具链，功能同源）
 > 桌面备份：`ChargeProMax_New_38Hz_20261024`（2026-10-24，不含编译产物）
