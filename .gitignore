@@ -1,0 +1,21 @@
+# Build outputs
+build/
+Final-Build/
+dist/
+idf/build/
+idf/managed_components/
+.pio/
+*.bin
+*.elf
+*.map
+*.raw
+*.zip
+*.log
+*.old
+
+# Local/generated assets
+docs_specs/
+tools/fonts/*.ttf
+__pycache__/
+*.pyc
+.env*
