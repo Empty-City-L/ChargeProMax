@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f7">
+<meta name="color-scheme" content="light">
+<title>ChargeProMax · 控制台</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#fff5f7;
+  --panel:rgba(255,255,255,.86); --panel2:#fff0f4; --inset:#fff8fa;
+  --line:#ffd9e3; --line2:#ffe4ec;
+  --text:#4a2c38; --soft:#8f7c84; --muted:#a9959e; --dim:#c4aeb6;
+  --accent:#ff6b9a; --accent2:#ffb1c9; --ok:#34b98a; --warn:#f0a24b;
+  --radius:20px; --shadow:0 18px 44px rgba(255,107,154,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;overflow-x:hidden;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(900px 520px at 86% -8%,rgba(255,107,154,.14),transparent 62%),
+  radial-gradient(760px 500px at 2% 8%,rgba(255,177,201,.18),transparent 60%),
+  radial-gradient(900px 640px at 50% 118%,rgba(255,107,154,.08),transparent 62%),
+  linear-gradient(180deg,#fff7f9 0%,var(--bg) 46%,#ffedf2 100%);}
+.aurora:after{content:"";position:absolute;inset:0;opacity:.5;background-image:
+  linear-gradient(rgba(255,107,154,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,107,154,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);}
+.wrap{max-width:980px;margin:0 auto;padding:30px 18px 110px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid2 .panel{margin-bottom:0}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.grid2 .panel{margin-bottom:15px}}
+@media(max-width:640px){.overview{grid-template-columns:1fr;gap:16px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#ff8fb4,#ff6b9a);font-weight:800;font-size:16px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(255,107,154,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+h1{font-size:20px;font-weight:700;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.brand p{margin-top:3px;color:var(--dim);font-size:11.5px;letter-spacing:.04em}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 13px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--soft);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(255,107,154,.08)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:0 0 auto;
+  box-shadow:0 0 0 4px rgba(196,174,182,.14);transition:.2s}
+.dot.online{background:var(--ok);box-shadow:0 0 0 4px rgba(52,185,138,.15),0 0 12px rgba(52,185,138,.55)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px rgba(240,162,75,.15)}
+
+.overview{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;padding:24px;margin-bottom:16px}
+.eyebrow{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--dim);margin-bottom:10px}
+.device-clock{display:flex;align-items:baseline;gap:8px;
+  font:700 clamp(46px,9vw,72px)/0.94 ui-monospace,Consolas,monospace;letter-spacing:-.04em;color:var(--text)}
+.device-clock span.sec{font-size:.36em;color:var(--accent);transform:translateY(-.1em)}
+.device-date{margin-top:10px;color:var(--muted);font-size:12.5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{padding:11px 13px;border-radius:13px;background:var(--inset);border:1px solid var(--line2);min-width:0}
+.stat span{display:block;font-size:10px;letter-spacing:.1em;color:var(--dim);margin-bottom:5px}
+.stat strong{display:block;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-bottom:15px;box-shadow:var(--shadow);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,107,154,.55),transparent);opacity:.7}
+.panel-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.panel-head .ico{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;color:var(--accent);
+  background:rgba(255,107,154,.08);border:1px solid rgba(255,107,154,.18);font-size:17px}
+.panel-head h2{font-size:15px;margin:0 0 3px;font-weight:650;letter-spacing:.02em}
+.panel-head p{font-size:11.5px;line-height:1.5;margin:0;color:var(--dim)}
+.step{margin-left:auto;flex:0 0 auto;padding:5px 8px;border-radius:8px;color:var(--accent);
+  border:1px solid rgba(255,107,154,.22);background:rgba(255,107,154,.06);
+  font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em}
+
+.field{margin-bottom:13px}
+label.f, .field label{display:block;font-size:12px;color:var(--soft);margin-bottom:7px;letter-spacing:.02em}
+input[type=text],input[type=password],input[type=date],select{
+  width:100%;height:44px;border-radius:13px;border:1px solid var(--line);
+  background:var(--inset);color:var(--text);padding:0 13px;font-size:14px;outline:none;
+  transition:border-color .18s,box-shadow .18s;color-scheme:light}
+input::placeholder{color:var(--dim)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,107,154,.1);background:#fff}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;min-width:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;
+  border-radius:13px;border:1px solid transparent;font-size:13.5px;font-weight:600;white-space:nowrap;
+  transition:transform .15s,box-shadow .15s;user-select:none;color:#fff;
+  background:linear-gradient(135deg,#ff8fb4,#ff6b9a);box-shadow:0 10px 26px rgba(255,107,154,.25);width:100%}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--inset);border-color:var(--line);color:var(--soft);box-shadow:none;width:auto;min-height:40px;padding:0 14px;font-size:12.5px}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.mini{width:auto;min-height:34px;padding:0 12px;font-size:12px;border-radius:10px;background:var(--inset);
+  border:1px solid var(--line);color:var(--soft);box-shadow:none;font-weight:500}
+.spin{width:14px;height:14px;border:2px solid rgba(255,107,154,.25);border-top-color:var(--accent);
+  border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.scan-panel{margin-top:2px;padding:6px;border-radius:14px;background:var(--inset);border:1px solid var(--line2);
+  max-height:220px;overflow:auto}
+.scan-empty{padding:14px 10px;text-align:center;color:var(--dim);font-size:12px}
+.ap{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;cursor:pointer;
+  font-size:13.5px;transition:.12s;border:1px solid transparent}
+.ap:hover{background:rgba(255,107,154,.06)}
+.ap.sel{border-color:rgba(255,107,154,.45);background:rgba(255,107,154,.08)}
+.ap .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap .rssi{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.bars{display:flex;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto}
+.bars i{width:3px;border-radius:1px;background:var(--line);display:block}
+.bars.l4 i{background:var(--ok)} .bars.l3 i{background:var(--warn)}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:9px}.bars i:nth-child(4){height:12px}
+.lock{font-size:11px;color:var(--dim)}
+
+.hint{font-size:11px;line-height:1.6;color:var(--dim);margin-top:7px}
+.hint b{color:var(--soft)}
+
+.range-row{display:flex;align-items:center;gap:14px}
+.range{appearance:none;-webkit-appearance:none;flex:1;height:6px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,85%),var(--line2) var(--fill,85%),var(--line2) 100%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid #ffd3e0;box-shadow:0 0 0 2px rgba(255,107,154,.55),0 4px 12px rgba(255,107,154,.3)}
+.range-val{font:700 15px ui-monospace,Consolas,monospace;color:var(--accent);min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;bottom:26px;z-index:100;transform:translate(-50%,16px);opacity:0;
+  background:#fff;color:var(--text);padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;
+  border:1px solid rgba(255,107,154,.35);box-shadow:0 16px 40px rgba(255,107,154,.25);
+  transition:.25s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{border-color:#fda4af;color:#be123c}
+footer{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.04em;margin-top:18px}
+.reveal{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:520px){
+  .overview{grid-template-columns:1fr;gap:16px;padding:20px}
+  .wrap{padding:22px 14px 90px}
+  .panel{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* 二级菜单 / 实时监测 / 页面顺序 */
+.menu{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.menu button{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  color:var(--soft);font-size:13px;font-weight:600}
+.menu button.active{background:linear-gradient(135deg,#ff8fb4,#ff6b9a);color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(255,107,154,.25)}
+.submenu{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;padding:5px;border-radius:14px;
+  background:var(--inset);border:1px solid var(--line2)}
+.submenu button{min-height:34px;padding:0 13px;border-radius:10px;border:0;background:transparent;
+  color:var(--soft);font-size:12.5px;font-weight:600}
+.submenu button.active{background:#fff;color:var(--accent);box-shadow:0 4px 12px rgba(255,107,154,.12)}
+.grid2.single{grid-template-columns:1fr}
+.meas-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.port{padding:10px 11px;border-radius:13px;background:var(--inset);border:1px solid var(--line2)}
+.port b{display:block;font-size:12px;color:var(--soft);margin-bottom:5px}
+.port .v{font:700 16px ui-monospace,Consolas,monospace;color:var(--text)}
+.port .v small{font-size:10px;color:var(--dim);font-weight:500}
+.port .a{font:600 11px ui-monospace,Consolas,monospace;color:var(--muted);margin-top:2px}
+.port .p{font:600 11px ui-monospace,Consolas,monospace;color:var(--accent);margin-top:1px}
+.port.on{border-color:rgba(52,185,138,.45);background:rgba(52,185,138,.06)}
+.port.on b{color:#188953}
+.order-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+  background:var(--inset);border:1px solid var(--line2);margin-bottom:7px}
+.order-row .n{flex:1;font-size:13px;font-weight:600;color:var(--text)}
+.order-row .pos{font:700 10px ui-monospace,Consolas,monospace;color:var(--dim);width:22px}
+.order-row button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  color:var(--accent);font-size:14px}
+.order-row button:disabled{opacity:.3}
+@media(max-width:640px){.meas-stats{grid-template-columns:1fr 1fr}.ports{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">CP</div>
+      <div>
+        <h1>Charge<em>Pro</em>Max</h1>
+        <p id="apName">桌面时间终端 · 控制台</p>
+      </div>
+    </div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="dotText">连接中</span></div>
+  </header>
+
+  <nav class="menu" id="mainMenu">
+    <button class="active" data-tab="monitor" onclick="setTab('monitor')">监控</button>
+    <button data-tab="settings" onclick="setTab('settings')">设置</button>
+    <button data-tab="message" onclick="setTab('message')">留言</button>
+  </nav>
+  <div class="submenu" id="submenu" hidden>
+    <button class="active" data-sub="net" onclick="setSub('net')">网络</button>
+    <button data-sub="time" onclick="setSub('time')">时间</button>
+    <button data-sub="display" onclick="setSub('display')">显示</button>
+    <button data-sub="wx" onclick="setSub('wx')">天气</button>
+  </div>
+
+  <section class="panel overview reveal" data-cat="monitor">
+    <div>
+      <div class="eyebrow">DEVICE TIME</div>
+      <div class="device-clock"><span id="curTime">--:--</span><span class="sec" id="curSec">--</span></div>
+      <div class="device-date" id="timeSrc">正在读取设备时间…</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>WI-FI</span><strong id="statWifi">--</strong></div>
+      <div class="stat"><span>信号强度</span><strong id="statRssi">--</strong></div>
+      <div class="stat"><span>运行时间</span><strong id="statUp">--</strong></div>
+      <div class="stat"><span>存储空间</span><strong id="statSto">--</strong></div>
+      <div class="stat"><span>来源</span><strong id="statSrc">--</strong></div>
+      <div class="stat"><span>IP</span><strong id="statIp">--</strong></div>
+    </div>
+  </section>
+
+  <section class="panel reveal" data-cat="monitor" style="--d:.04s">
+    <div class="panel-head">
+      <div class="ico">⚡</div>
+      <div><h2>实时监测</h2><p>输入电压/电流/功率、温度，以及 8 个口位的电压/电流/功率</p></div>
+      <span class="step">LIVE</span>
+    </div>
+    <div class="meas-stats">
+      <div class="stat"><span>输入电压</span><strong id="mVin">--</strong></div>
+      <div class="stat"><span>输入电流</span><strong id="mIin">--</strong></div>
+      <div class="stat"><span>输入功率</span><strong id="mPin">--</strong></div>
+      <div class="stat"><span>温度</span><strong id="mTemp">--</strong></div>
+    </div>
+    <div class="ports" id="portGrid"></div>
+  </section>
+
+  <div class="grid2" id="settingsGrid">
+    <section class="panel reveal" data-cat="time" style="--d:.05s">
+      <div class="panel-head">
+        <div class="ico">⏱</div>
+        <div><h2>时间</h2><p>连上网后自动 NTP 对时；无网时用手机时间一键校准</p></div>
+        <span class="step">01</span>
+      </div>
+      <button class="btn" style="width:auto" onclick="syncTime()">用本机时间校时</button>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.08s">
+      <div class="panel-head">
+        <div class="ico">☀️</div>
+        <div><h2>屏幕亮度</h2><p>拖动即时生效，松手自动保存</p></div>
+        <span class="step">02</span>
+      </div>
+      <div class="range-row" style="margin-top:6px">
+        <input class="range" type="range" id="bl" min="5" max="100" value="100">
+        <span class="range-val" id="blVal">100%</span>
+      </div>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.14s">
+      <div class="panel-head">
+        <div class="ico">🗂</div>
+        <div><h2>页面顺序</h2><p>默认：P1 时间 → P2 天气 → P3 四路 → P4 八口；保存后下一次切页生效</p></div>
+        <span class="step">06</span>
+      </div>
+      <div id="orderList"></div>
+      <button class="btn" style="margin-top:4px" onclick="saveOrder()">保存顺序</button>
+      <div class="hint" id="orderState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="net" style="--d:.12s">
+      <div class="panel-head">
+        <div class="ico">📶</div>
+        <div><h2>网络</h2><p>扫描并选择 2.4GHz Wi-Fi，保存后自动连接</p></div>
+        <span class="step">03</span>
+      </div>
+      <div class="field">
+        <div class="input-row">
+          <input type="text" id="ssid" placeholder="点下方列表自动填入，或手动输入" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn ghost" style="min-width:52px" id="scanBtn" onclick="scan()" title="扫描附近 Wi-Fi">扫描</button>
+        </div>
+      </div>
+      <div class="scan-panel" id="aplist" hidden></div>
+      <div class="field" style="margin-top:12px">
+        <label class="f">Wi-Fi 密码</label>
+        <input type="password" id="pass" placeholder="开放网络留空" autocomplete="new-password">
+      </div>
+      <button class="btn" onclick="saveWifi()">保存并连接</button>
+      <div class="hint" id="wifiState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="message" style="--d:.16s">
+      <div class="panel-head">
+        <div class="ico">💌</div>
+        <div><h2>留言与纪念日</h2><p>保存后立即显示到屏幕，断电不丢</p></div>
+        <span class="step">04</span>
+      </div>
+      <div class="field">
+        <label class="f">留言（屏幕显示，最多两行）</label>
+        <input type="text" id="msg" placeholder="今天也要一起吃饭" maxlength="60">
+      </div>
+      <div class="field">
+        <label class="f">在一起的纪念日（起始日算第 1 天）</label>
+        <input type="date" id="ann" value="2024-05-20">
+      </div>
+      <button class="btn" onclick="saveCouple()">保存到屏幕</button>
+    </section>
+
+    <section class="panel reveal" data-cat="wx" style="--d:.2s">
+      <div class="panel-head">
+        <div class="ico">🌤</div>
+        <div><h2>天气</h2><p>心知天气私钥；保存后设备立即拉取，之后每 30 分钟自动更新</p></div>
+        <span class="step">05</span>
+      </div>
+      <div class="field">
+        <label class="f">API 私钥</label>
+        <input type="password" id="wxKey" placeholder="粘贴心知控制台的私钥" autocomplete="new-password" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="f">城市</label>
+        <input type="text" id="wxCity" placeholder="如 邵阳（中文城市名或拼音）" maxlength="24" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="f">自动刷新间隔</label>
+        <select id="wxInt">
+          <option value="15">15 分钟</option>
+          <option value="30" selected>30 分钟</option>
+          <option value="60">60 分钟</option>
+          <option value="120">120 分钟</option>
+        </select>
+      </div>
+      <button class="btn" onclick="saveWeather()">保存并立即刷新</button>
+      <div class="input-row" style="margin-top:9px">
+        <button class="btn ghost" style="flex:1" onclick="clearWeather()">清除密钥</button>
+        <button class="btn ghost" style="flex:1" onclick="refreshWeather()">刷新状态</button>
+      </div>
+      <div class="hint" id="wxState">-</div>
+    </section>
+  </div>
+
+  <footer>ChargeProMax · ESP32-S3 · ST7701SN 960×376</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let selAp=null, blTimer=null;
+
+function toast(t,err){const e=$('toast');e.textContent=t;e.className='toast show'+(err?' error':'');
+  clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
+async function jfetch(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(r.status);return r.json();}
+async function post(url,body){return jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+
+const WK=['日','一','二','三','四','五','六'];
+async function refresh(){
+  try{
+    const s=await jfetch('/api/status');
+    if(s.time&&s.time.length>=16){
+      const d=s.time;                       // "2026-10-25 03:24:20"
+      $('curTime').textContent=d.slice(11,16);
+      $('curSec').textContent=d.slice(17,19);
+      const dt=new Date(d.replace(' ','T'));
+      $('timeSrc').textContent=(d.slice(0,10))+' 星期'+WK[dt.getDay()]+' · 来源 '+(s.src==='ntp'?'NTP':s.src==='manual'?'手动':'未校时');
+    }
+    $('statWifi').textContent=s.wifi==='CONNECTED'?s.ssid:s.wifi==='OFF'?'未配置':s.wifi==='CONNECTING'||s.wifi==='RETRY'?'连接中…':'失败';
+    // 信号强度
+    if(s.wifi==='CONNECTED'&&s.rssi){
+      const q=s.rssi>-55?'优':s.rssi>-67?'良':s.rssi>-78?'中':'弱';
+      $('statRssi').textContent=s.rssi+' dBm · '+q;
+    }else $('statRssi').textContent='--';
+    // 运行时间
+    {
+      const u=s.up_s||0, d=Math.floor(u/86400), h=Math.floor(u%86400/3600), m=Math.floor(u%3600/60);
+      $('statUp').textContent=(d?d+'天 ':'')+(d||h?h+'时':'')+m+'分';
+    }
+    // 用户数据存储（剩余 / 总量）
+    if(s.sto_total){
+      const f=b=>b>=1048576?(b/1048576).toFixed(1)+'MB':(b/1024).toFixed(0)+'KB';
+      $('statSto').textContent=f(s.sto_total-s.sto_used)+' 可用 / '+f(s.sto_total);
+    }else $('statSto').textContent='--';
+    $('statSrc').textContent=s.src==='ntp'?'NTP':s.src==='manual'?'手动':'-';
+    $('statIp').textContent=s.ip;
+    $('apName').textContent=s.ap+' · 桌面时间终端';
+    const dot=$('dot'),dt=$('dotText');
+    if(s.wifi==='CONNECTED'){dot.className='dot online';dt.textContent='已联网 · '+s.ssid;}
+    else if(s.wifi==='CONNECTING'||s.wifi==='RETRY'){dot.className='dot warn';dt.textContent='Wi-Fi 连接中';}
+    else{dot.className='dot';dt.textContent='离线模式';}
+    $('wifiState').textContent='状态：'+s.wifi+(s.ip&&s.ip!=='-'?(' · IP '+s.ip):'');
+    if(document.activeElement!==$('bl')){ $('bl').value=s.bl; setFill(s.bl); }
+  }catch(e){}
+}
+
+async function syncTime(){
+  try{ await post('/api/time',{epoch_ms:Date.now()}); toast('✓ 已按本机时间校时'); refresh(); }
+  catch(e){ toast('校时失败，请重试',true); }
+}
+
+async function scan(){
+  const b=$('scanBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  const p=$('aplist'); p.hidden=false;
+  p.innerHTML='<div class="scan-empty"><span class="spin"></span>&nbsp;正在扫描附近网络…</div>';
+  try{
+    await jfetch('/api/wifiscan');
+    let d=null;
+    for(let i=0;i<20;i++){
+      await new Promise(r=>setTimeout(r,700));
+      try{ const r=await jfetch('/api/wifiscan/result'); if(r&&r.done){d=r;break;} }catch(e){}
+    }
+    if(!d||!d.aps.length){ p.innerHTML='<div class="scan-empty">没扫到网络，再点一次「扫描」试试</div>'; }
+    else{
+      p.innerHTML=d.aps.map(a=>
+        '<div class="ap'+(selAp===a.ssid?' sel':'')+'" onclick="pickAp(this,\''+a.ssid.replace(/'/g,"\\'")+'\')">'+
+        '<span class="bars l'+(a.rssi>-55?4:a.rssi>-67?3:a.rssi>-78?2:1)+'"><i></i><i></i><i></i><i></i></span>'+
+        '<span class="name">'+a.ssid+'</span><span class="lock">'+(a.lock?'🔒':'开放')+'</span>'+
+        '<span class="rssi">'+a.rssi+'dBm</span></div>').join('');
+    }
+  }catch(e){ p.innerHTML='<div class="scan-empty">扫描失败，请重试</div>'; }
+  b.disabled=false; b.textContent='扫描';
+}
+function pickAp(el,ssid){ selAp=ssid; $('ssid').value=ssid; $('pass').focus();
+  document.querySelectorAll('.ap').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+
+async function saveWifi(){
+  const ssid=$('ssid').value.trim(); if(!ssid){toast('先选择或填写 Wi-Fi 名称',true);return;}
+  try{ await post('/api/settings',{ssid:ssid,pass:$('pass').value,tz_min:480});
+       toast('已保存，正在连接「'+ssid+'」…'); refresh(); }
+  catch(e){ toast('保存失败',true); }
+}
+
+async function saveCouple(){
+  const msg=$('msg').value.trim()||'今天也要一起吃饭';
+  try{ await post('/api/couple',{msg:msg,ann:$('ann').value}); toast('✓ 已更新到屏幕'); }
+  catch(e){ toast('保存失败',true); }
+}
+
+async function refreshWeather(){
+  try{
+    const w=await jfetch('/api/weather');
+    const el=$('wxState');
+    if(!w.key_set){
+      el.innerHTML='未设置密钥 —— 粘贴心知私钥后保存，设备会自动拉取';
+    }else if(w.busy){
+      el.innerHTML='<span class="spin"></span>&nbsp;正在拉取天气…';
+    }else if(w.ok){
+      el.textContent='已更新 · '+w.city+' '+w.temp+'℃ '+w.text+' · '+w.upd+'（每 30 分钟）';
+    }else{
+      el.textContent='拉取失败：'+w.err+(w.has_data?'（屏幕仍显示上次数据）':'');
+    }
+    if(w.city&&!$('wxCity').value)$('wxCity').value=w.city;
+    if(w.interval&&document.activeElement!==$('wxInt')) $('wxInt').value=w.interval;
+    $('wxKey').placeholder=w.key_set?'已设置（留空则保持原密钥）':'粘贴心知控制台的私钥';
+  }catch(e){}
+}
+async function saveWeather(){
+  const key=$('wxKey').value.trim(), city=$('wxCity').value.trim();
+  if(!key&&!$('wxKey').placeholder.startsWith('已设置')){ toast('先填写心知 API 私钥',true); return; }
+  try{
+    await post('/api/weather',{key:key,city:city,interval:+$('wxInt').value});
+    $('wxKey').value='';
+    toast('✓ 已保存，设备正在刷新天气');
+    setTimeout(refreshWeather,900);
+  }catch(e){ toast('保存失败',true); }
+}
+async function clearWeather(){
+  const city=$('wxCity').value.trim();
+  try{ await post('/api/weather',{clear:true,city:city}); $('wxKey').value=''; toast('已清除密钥'); refreshWeather(); }
+  catch(e){ toast('操作失败',true); }
+}
+
+function setFill(v){
+  $('blVal').textContent=v+'%';
+  $('bl').style.setProperty('--fill',v+'%');
+  $('bl').style.background='linear-gradient(90deg,var(--accent) 0%,var(--accent) '+v+'%,var(--line2) '+v+'%,var(--line2) 100%)';
+}
+function blPush(save){
+  const v=+$('bl').value; setFill(v);
+  clearTimeout(blTimer);
+  blTimer=setTimeout(()=>post('/api/backlight',{bl:v}).catch(()=>{}),120);
+  if(save) post('/api/backlight',{bl:v}).catch(()=>{});
+}
+$('bl').addEventListener('input',()=>blPush(false));
+$('bl').addEventListener('change',()=>blPush(true));
+
+// ---------------- 二级菜单 ----------------
+let curTab='monitor', curSub='net', order=[0,1,2,3];
+const PAGE_NAMES=['时间','天气','四路','八口'];
+const PORT_NAMES=['1A','2A','3A','4A','1C','2C','3C','4C'];
+
+function applyFilter(){
+  document.querySelectorAll('[data-cat]').forEach(el=>{
+    const c=el.dataset.cat;
+    const show = curTab==='monitor' ? c==='monitor'
+               : curTab==='message' ? c==='message'
+               : c===curSub;
+    el.hidden=!show;
+  });
+  $('submenu').hidden = curTab!=='settings';
+  document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('active',b.dataset.tab===curTab));
+  document.querySelectorAll('#submenu button').forEach(b=>b.classList.toggle('active',b.dataset.sub===curSub));
+  const grid=$('settingsGrid');
+  const vis=[...grid.querySelectorAll(':scope > [data-cat]')].filter(e=>!e.hidden);
+  grid.classList.toggle('single', vis.length<=1);
+}
+function setTab(t){ curTab=t; if(t==='settings'&&!curSub) curSub='net'; applyFilter(); if(t==='monitor') refreshMeas(); }
+function setSub(s){ curSub=s; curTab='settings'; applyFilter(); }
+
+// ---------------- 页面顺序 ----------------
+async function loadOrder(){
+  try{ const r=await jfetch('/api/page_order'); if(r.order&&r.order.length===4) order=r.order.slice(); }catch(e){}
+  renderOrder();
+}
+function renderOrder(){
+  $('orderList').innerHTML=order.map((id,i)=>
+    '<div class="order-row"><span class="pos">P'+(i+1)+'</span><span class="n">'+PAGE_NAMES[id]+'</span>'+
+    '<button onclick="moveOrder('+i+',-1)" '+(i===0?'disabled':'')+'>↑</button>'+
+    '<button onclick="moveOrder('+i+',1)" '+(i===3?'disabled':'')+'>↓</button></div>').join('');
+}
+function moveOrder(i,d){ const j=i+d; if(j<0||j>3) return; const t=order[i]; order[i]=order[j]; order[j]=t; renderOrder(); }
+async function saveOrder(){
+  try{
+    await post('/api/page_order',{p0:order[0],p1:order[1],p2:order[2],p3:order[3]});
+    $('orderState').textContent='已保存，下一次切页生效';
+    toast('✓ 页面顺序已保存');
+  }catch(e){ $('orderState').textContent='保存失败'; toast('保存失败',true); }
+}
+
+// ---------------- 实时监测 ----------------
+async function refreshMeas(){
+  if(curTab!=='monitor') return;  // 不在监控页就不轮询，少给 WiFi/显示加负载
+  try{
+    const m=await jfetch('/api/meas');
+    $('mVin').textContent=m.ina_ok?Number(m.vin).toFixed(2)+' V':'--';
+    $('mIin').textContent=m.ina_ok?Number(m.iin).toFixed(2)+' A':'--';
+    $('mPin').textContent=m.ina_ok?Number(m.pin).toFixed(1)+' W':'--';
+    $('mTemp').textContent=m.tmp_ok?Number(m.temp).toFixed(1)+' ℃':'--';
+    if(!m.ports) return;
+    $('portGrid').innerHTML=m.ports.map((p,i)=>{
+      const on=!!p.on;
+      return '<div class="port'+(on?' on':'')+'"><b>'+PORT_NAMES[i]+(on?' · 运行':' · 未启用')+'</b>'+
+        '<div class="v">'+(on?Number(p.v).toFixed(2):'--')+' <small>V</small></div>'+
+        '<div class="a">'+(on?Number(p.i).toFixed(3):'--')+' A</div>'+
+        '<div class="p">'+(on?Number(p.p).toFixed(1):'--')+' W</div></div>';
+    }).join('');
+  }catch(e){}
+}
+
+(async function init(){
+  try{ const s=await jfetch('/api/status');
+    if(s.ssid)$('ssid').value=s.ssid;
+    if(s.bl){$('bl').value=s.bl;setFill(s.bl);}
+    if(s.ann)$('ann').value=s.ann;          // 回显已保存的纪念日
+    if(s.msg)$('msg').value=s.msg;          // 回显已保存的留言
+  }catch(e){}
+  applyFilter(); loadOrder(); refreshMeas();
+  refresh(); refreshWeather();  // 不自动扫描 WiFi：只有点“扫描”才扫
+  setInterval(refresh,3000);
+  setInterval(refreshWeather,4000);
+  setInterval(refreshMeas,500);  // 监控页数据 0.5s 刷新，与屏幕同步
+})();
+</script>
+</body>
+</html>
