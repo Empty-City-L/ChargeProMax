@@ -1,0 +1,72 @@
+# ChargeProMax å±å¹æµè¯ â åç ESP-IDF v6.1 ç§»æ¤
+# æ¿ï¼ESP32-S3 N16R8ï¼8MB QIO flash + 8MB OPI PSRAMï¼
+# =====================================================================
+#  V15-PSRAM120M æ¤æ¸©æéè°è°ï¼2026-10-26 ç¬¬äºè½®ï¼
+#  V14 æè®­ï¼å¼æ¸©æéè°è°ï¼TEMPERATURE_SENSORï¼åå¯å¨å³ abort æ­»å¾ªç¯ï¼
+#  ç¡¬æ§ç½ååé¸é¨ï¼mspi_timing_by_mspi_delay.c L867-883ï¼v6.1ï¼ï¼
+#    psram_adjust_timing_point_via_tsens() æ£æ¥ flash ååå·ï¼åªè®¤
+#    0xC8ï¼GigaDeviceï¼/ 0x20ï¼Micronï¼ï¼æ¬æ¿ flash=Boya 0x68
+#    ï¼ä¸²å£ "detected chip: boya"ãç§å½å¨ 68h:BY åè¯ï¼â è¿å 0x106
+#    ï¼ESP_ERR_NOT_SUPPORTEDï¼â cpu_start init å¤±è´¥ â abortã
+#  æ  Kconfig éçé¨ãä¸æç½ååç¡¬é¯ï¼è¯¥åè½æ¯ INTERVAL ç§åä¸æ¬¡
+#  MSPI éé¢éè°è°ï¼Espressif æªéªè¯ Boya flash å¨è¯¥çªå£çè¡ä¸ºã
+#  â æ¬çæ¤æ¸©æéè°è°ï¼120M å¶ä½å¨ä¿çãä»£ä»·ï¼å®æ¹ Â±20Â°C æ¸©æ¼é£é©
+#  æ è½¯ä»¶å¯¹ç­ï¼Kconfig.spiram L96-102ï¼ï¼é "åçµåºæ¯ç¯å¢æ¸©ç¨³å®ã
+#  åçµåæ¸©å±ç¼æ¢æ¼ç§»"èµçªå£ä½éï¼è¥ç°éæºå´©æº/éå¯ â æ¾å¼ 120M å 80M
+#  ï¼å±æ¶ç¼ v16_80mï¼ä¿ç bounce/CPU240/FETCH-RODATAï¼åªé PSRAM æ¡£ï¼ã
+# =====================================================================
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+# Flash ä¿æ 80M STR ä¸å¨ï¼PSRAM 120M DTR ç»åèµ° MSPI æ ¸å¿æ¶é 240Mï¼
+# flash STR 80M ä¸åä¸æ¶åºè°è°ï¼mspi_timing_tuning_configs.h L57-62ï¼ï¼
+# æ­è¨ 240%80==0ï¼L160ï¼ä¸ DDR é¤ 2 æ¯ 2 çå¹ï¼L177ï¼åéè¿ ââ åæ³ç»åã
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# ååºè¡¨ä¸æ¿ä¸ç°æä¸è´ï¼app0=factory@0x10000 6.6MBï¼åªå· app ç»ä¸ç¢° 0x0ï¼
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# === PSRAM OPI 120M DDR ===
+# OCT=OPI ä¸º DTR æ¨¡å¼ï¼120M â æ ¸å¿æ¶é 240Mï¼mspi_timing_tuning_configs.h L137-139ï¼
+# 120M å¨ OCT æ¨¡å¼ä¸æ¯å®éªç¹æ§ï¼ä¾èµ IDF_EXPERIMENTAL_FEATURESï¼Kconfig.spiram L90ï¼
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_120M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+# æ¸©æéè°è°ï¼TEMPERATURE_SENSORï¼å¨æ¬æ¿ä¸å¯ç¨ï¼flash=Boya 0x68 ä¸å¨
+# Espressif éªè¯ååï¼åªè®¤ GD 0xC8 / Micron 0x20ï¼è§ mspi_timing_by_mspi_delay.c
+# L867-883ï¼ï¼å¼äºå¿å¯å¨ abort ââ V14 å¯å¨æ­»å¾ªç¯æè®­ï¼è§æä»¶å¤´è¯´æã
+#
+# ICache/Rodata æ å°å° PSRAM ââ å®æ¹ Troubleshooting "LCD screen drift" æå®è§£æ³ï¼
+# ä¸º RGB DMA è®©åº SPI0 flash æ»çº¿ï¼å CPU æé¢ææ ESP-FAQ æ¨èç»å
+CONFIG_SPIRAM_FETCH_INSTRUCTIONS=y
+CONFIG_SPIRAM_RODATA=y
+# === CPU 160M -> 240Mï¼æ¸²æçªå£ç¼©ç­ï¼PSRAM 120M æ¡£å¯¹é½ï¼===
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# ä¸»ä»»å¡æ ï¼ç»å¾å¾ªç¯å¨ app_main éè·ï¼
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# ä¸²å£æ§å¶å°èµ° UART0ï¼æ¿è½½ CH340ï¼ï¼æ®éè¿è¡æ¥å¿ä½¿ç¨ 115200
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_LWIP_SNTP_MAX_SERVERS=3
+CONFIG_LV_MEM_SIZE_KILOBYTES=128
+# TLS æ¡æåå­æ¾ PSRAMï¼åé¨ RAM åªå© ~67Kï¼å¤©æ°æåèµ° HTTPS éè¦ï¼
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+# RGB DMAï¼ä¿æåé¢æ¿å¸§ç¼å²ï¼ä¸å¼ VBlank å¼ºå¶éå¯ï¼å®æµä¼æ´å¸§éæ«/ä¸ä¸æå¨ï¼ã
+# é²æ¬ è½½ç± panel_lcd.cpp ç bounce_buffer_size_px=940 æ¿æï¼v6.1 é©±å¨åçæºå¶ï¼ï¼
+# åå¸¦åå¥ç»§ç»­ä¿çï¼åªç¨äºæ§æè£ã
+
+
+# ---- V17 (2026-10-26) LCD ISR IRAM-Safe ----
+# Root cause of residual thin ghost lines in v15/v16 (driver source chain):
+#   esp_lcd_panel_rgb.c L1284-1287: on each VSYNC the driver compares
+#   bb_eof_count (received bounce refill EOFs) vs expect_eof_count (=384);
+#   any deficit -> SILENT fifo_reset + gdma_reset + gdma_start(restart_link).
+#   L1266-1269 driver comment: if that restart ISR is late (LCD already
+#   scanned first rows), re-send displaces content -> thin strip AT FRAME TOP.
+#   So the thin lines are the fingerprint of self-heal restarts, NOT of our
+#   fb write races -- which is why the v16 double-fb pipeline did not cure them.
+# This option moves LCD/GDMA ISRs + peripheral ctrl funcs into real IRAM
+# (default n: ISR fetches go through PSRAM cache; LVGL full-frame blit
+# saturating PSRAM slows ISR fetches -> more late EOFs -> more restarts).
+CONFIG_LCD_RGB_ISR_IRAM_SAFE=y
