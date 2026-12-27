@@ -1,0 +1,7 @@
+# V98 起 app0 收到 8MB，把 0x810000 之后 7.7MB 划成可写 FAT 分区（网页上传的图片存这里）。
+# nvs/otadata 偏移不变，换表不丢校准和配置；改表必须和 app 一起重刷 0x8000 + 0x10000。
+nvs,      data, nvs,      0x9000,   0x5000,
+otadata,  data, ota,      0xe000,   0x2000,
+app0,     app,  factory,  0x10000,  0x800000,
+storage,  data, fat,      0x810000, 0x7D0000,
+coredump, data, coredump, 0xFE0000, 0x20000,

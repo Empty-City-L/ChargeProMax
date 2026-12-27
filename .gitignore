@@ -1,0 +1,19 @@
+# Build outputs and local caches
+idf/build*/
+build/
+dist/
+.pio/
+**/__pycache__/
+*.pyc
+*.log
+*.raw
+*.bin
+*.elf
+*.map
+*.zip
+
+# IDF managed dependencies and vendor font binaries
+idf/managed_components/
+tools/fonts/*.ttf
+
+.vscode/

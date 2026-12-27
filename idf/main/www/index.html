@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff5f7">
+<meta name="color-scheme" content="light">
+<title>ChargeProMax · 控制台</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#fff5f7;
+  --panel:rgba(255,255,255,.86); --panel2:#fff0f4; --inset:#fff8fa;
+  --line:#ffd9e3; --line2:#ffe4ec;
+  --text:#4a2c38; --soft:#8f7c84; --muted:#a9959e; --dim:#c4aeb6;
+  --accent:#ff6b9a; --accent2:#ffb1c9; --ok:#34b98a; --warn:#f0a24b;
+  --radius:20px; --shadow:0 18px 44px rgba(255,107,154,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;overflow-x:hidden;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.aurora{position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(900px 520px at 86% -8%,rgba(255,107,154,.14),transparent 62%),
+  radial-gradient(760px 500px at 2% 8%,rgba(255,177,201,.18),transparent 60%),
+  radial-gradient(900px 640px at 50% 118%,rgba(255,107,154,.08),transparent 62%),
+  linear-gradient(180deg,#fff7f9 0%,var(--bg) 46%,#ffedf2 100%);}
+.aurora:after{content:"";position:absolute;inset:0;opacity:.5;background-image:
+  linear-gradient(rgba(255,107,154,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,107,154,.05) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);}
+.wrap{max-width:980px;margin:0 auto;padding:30px 18px 110px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.grid2 .panel{margin-bottom:0}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.grid2 .panel{margin-bottom:15px}}
+@media(max-width:640px){.overview{grid-template-columns:1fr;gap:16px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;flex:0 0 auto;border-radius:15px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#ff8fb4,#ff6b9a);font-weight:800;font-size:16px;letter-spacing:.5px;
+  box-shadow:0 10px 26px rgba(255,107,154,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+h1{font-size:20px;font-weight:700;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--accent)}
+.brand p{margin-top:3px;color:var(--dim);font-size:11.5px;letter-spacing:.04em}
+.brand p .ver{margin-left:9px;padding-left:9px;border-left:1px solid var(--line);color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 13px;border-radius:999px;
+  background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--soft);white-space:nowrap;
+  box-shadow:0 4px 14px rgba(255,107,154,.08)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:0 0 auto;
+  box-shadow:0 0 0 4px rgba(196,174,182,.14);transition:.2s}
+.dot.online{background:var(--ok);box-shadow:0 0 0 4px rgba(52,185,138,.15),0 0 12px rgba(52,185,138,.55)}
+.dot.warn{background:var(--warn);box-shadow:0 0 0 4px rgba(240,162,75,.15)}
+
+.overview{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;padding:24px;margin-bottom:16px}
+.eyebrow{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:var(--dim);margin-bottom:10px}
+.device-clock{display:flex;align-items:baseline;gap:8px;
+  font:700 clamp(46px,9vw,72px)/0.94 ui-monospace,Consolas,monospace;letter-spacing:-.04em;color:var(--text)}
+.device-clock span.sec{font-size:.36em;color:var(--accent);transform:translateY(-.1em)}
+.device-date{margin-top:10px;color:var(--muted);font-size:12.5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{padding:11px 13px;border-radius:13px;background:var(--inset);border:1px solid var(--line2);min-width:0}
+.stat span{display:block;font-size:10px;letter-spacing:.1em;color:var(--dim);margin-bottom:5px}
+.stat strong{display:block;font-size:12.5px;font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.panel{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;margin-bottom:15px;box-shadow:var(--shadow);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel:before{content:"";position:absolute;left:14%;right:14%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,107,154,.55),transparent);opacity:.7}
+.panel-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+.panel-head .ico{width:38px;height:38px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;color:var(--accent);
+  background:rgba(255,107,154,.08);border:1px solid rgba(255,107,154,.18);font-size:17px}
+.panel-head h2{font-size:15px;margin:0 0 3px;font-weight:650;letter-spacing:.02em}
+.panel-head p{font-size:11.5px;line-height:1.5;margin:0;color:var(--dim)}
+.step{margin-left:auto;flex:0 0 auto;padding:5px 8px;border-radius:8px;color:var(--accent);
+  border:1px solid rgba(255,107,154,.22);background:rgba(255,107,154,.06);
+  font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em}
+
+.field{margin-bottom:13px}
+label.f, .field label{display:block;font-size:12px;color:var(--soft);margin-bottom:7px;letter-spacing:.02em}
+input[type=text],input[type=password],input[type=date],input[type=number],select{
+  width:100%;height:44px;border-radius:13px;border:1px solid var(--line);
+  background:var(--inset);color:var(--text);padding:0 13px;font-size:14px;outline:none;
+  transition:border-color .18s,box-shadow .18s;color-scheme:light}
+input::placeholder{color:var(--dim)}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(255,107,154,.1);background:#fff}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;min-width:0}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;
+  border-radius:13px;border:1px solid transparent;font-size:13.5px;font-weight:600;white-space:nowrap;
+  transition:transform .15s,box-shadow .15s;user-select:none;color:#fff;
+  background:linear-gradient(135deg,#ff8fb4,#ff6b9a);box-shadow:0 10px 26px rgba(255,107,154,.25);width:100%}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:var(--inset);border-color:var(--line);color:var(--soft);box-shadow:none;width:auto;min-height:40px;padding:0 14px;font-size:12.5px}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn.mini{width:auto;min-height:34px;padding:0 12px;font-size:12px;border-radius:10px;background:var(--inset);
+  border:1px solid var(--line);color:var(--soft);box-shadow:none;font-weight:500}
+.spin{width:14px;height:14px;border:2px solid rgba(255,107,154,.25);border-top-color:var(--accent);
+  border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:-2px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.scan-panel{margin-top:2px;padding:6px;border-radius:14px;background:var(--inset);border:1px solid var(--line2);
+  max-height:220px;overflow:auto}
+.scan-empty{padding:14px 10px;text-align:center;color:var(--dim);font-size:12px}
+.ap{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:11px;cursor:pointer;
+  font-size:13.5px;transition:.12s;border:1px solid transparent}
+.ap:hover{background:rgba(255,107,154,.06)}
+.ap.sel{border-color:rgba(255,107,154,.45);background:rgba(255,107,154,.08)}
+.ap .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap .rssi{font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.bars{display:flex;align-items:flex-end;gap:2px;height:12px;flex:0 0 auto}
+.bars i{width:3px;border-radius:1px;background:var(--line);display:block}
+.bars.l4 i{background:var(--ok)} .bars.l3 i{background:var(--warn)}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:9px}.bars i:nth-child(4){height:12px}
+.lock{font-size:11px;color:var(--dim)}
+
+.hint{font-size:11px;line-height:1.6;color:var(--dim);margin-top:7px}
+.hint b{color:var(--soft)}
+
+.range-row{display:flex;align-items:center;gap:14px}
+.range{appearance:none;-webkit-appearance:none;flex:1;height:6px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill,85%),var(--line2) var(--fill,85%),var(--line2) 100%)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid #ffd3e0;box-shadow:0 0 0 2px rgba(255,107,154,.55),0 4px 12px rgba(255,107,154,.3)}
+.range-val{font:700 15px ui-monospace,Consolas,monospace;color:var(--accent);min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+
+.toast{position:fixed;left:50%;bottom:26px;z-index:100;transform:translate(-50%,16px);opacity:0;
+  background:#fff;color:var(--text);padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;
+  border:1px solid rgba(255,107,154,.35);box-shadow:0 16px 40px rgba(255,107,154,.25);
+  transition:.25s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.error{border-color:#fda4af;color:#be123c}
+footer{text-align:center;color:var(--dim);font-size:11px;letter-spacing:.04em;margin-top:18px}
+.reveal{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:520px){
+  .overview{grid-template-columns:1fr;gap:16px;padding:20px}
+  .wrap{padding:22px 14px 90px}
+  .panel{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+
+/* 二级菜单 / 实时监测 / 页面顺序 */
+.menu{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.menu button{min-height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);
+  color:var(--soft);font-size:13px;font-weight:600}
+.menu button.active{background:linear-gradient(135deg,#ff8fb4,#ff6b9a);color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px rgba(255,107,154,.25)}
+.submenu{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;padding:5px;border-radius:14px;
+  background:var(--inset);border:1px solid var(--line2)}
+.submenu button{min-height:34px;padding:0 13px;border-radius:10px;border:0;background:transparent;
+  color:var(--soft);font-size:12.5px;font-weight:600}
+.submenu button.active{background:#fff;color:var(--accent);box-shadow:0 4px 12px rgba(255,107,154,.12)}
+.grid2.single{grid-template-columns:1fr}
+.fsbar{height:8px;border-radius:6px;background:var(--inset);border:1px solid var(--line2);overflow:hidden;margin:2px 0 9px}
+.fsbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff8fb4,#ff6b9a);transition:width .3s}
+.frow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;font-size:13px}
+.frow:hover{background:rgba(255,107,154,.06)}
+.frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.frow .sz{font:600 11px ui-monospace,Consolas,monospace;color:var(--dim);flex:0 0 auto}
+.btn.mini.danger{border-color:rgba(255,107,154,.55);color:var(--accent);background:rgba(255,107,154,.08)}
+.meas-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.ports{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.port{padding:10px 11px;border-radius:13px;background:var(--inset);border:1px solid var(--line2)}
+.port b{display:block;font-size:12px;color:var(--soft);margin-bottom:5px}
+.port .v{font:700 16px ui-monospace,Consolas,monospace;color:var(--text)}
+.port .v small{font-size:10px;color:var(--dim);font-weight:500}
+.port .a{font:600 11px ui-monospace,Consolas,monospace;color:var(--muted);margin-top:2px}
+.port .p{font:600 11px ui-monospace,Consolas,monospace;color:var(--accent);margin-top:1px}
+.port.on{border-color:rgba(52,185,138,.45);background:rgba(52,185,138,.06)}
+.port.on b{color:#188953}
+.order-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+  background:var(--inset);border:1px solid var(--line2);margin-bottom:7px}
+.order-row .n{flex:1;font-size:13px;font-weight:600;color:var(--text)}
+.order-row .pos{font:700 10px ui-monospace,Consolas,monospace;color:var(--dim);width:22px}
+.order-row button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;
+  color:var(--accent);font-size:14px}
+.order-row button:disabled{opacity:.3}
+@media(max-width:640px){.meas-stats{grid-template-columns:1fr 1fr}.ports{grid-template-columns:1fr 1fr}}
+
+/* 快充协议开关（V80） */
+.proto{display:grid;grid-template-columns:minmax(96px,1fr) repeat(4,minmax(40px,1fr)) 86px;
+  border:1px solid var(--line2);border-radius:13px;overflow:hidden;background:var(--inset);font-size:12px}
+.proto>div{display:flex;align-items:center;gap:5px;padding:8px;min-width:0}
+.proto>div.hd{background:#fff;color:var(--soft);font-weight:700;font-size:11px;letter-spacing:.02em;
+  flex-direction:column;align-items:center;gap:3px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.proto>div.hd.nm{align-items:flex-start}
+.proto>div.nmc{flex-direction:column;align-items:flex-start;gap:2px;color:var(--text);font-weight:600;
+  border-bottom:1px solid var(--line2)}
+.proto>div.cell{justify-content:center;border-bottom:1px solid var(--line2)}
+.proto>div.batch{flex-direction:row;justify-content:center;gap:4px;padding:6px 5px;border-bottom:1px solid var(--line2)}
+.proto small{font:600 9.5px/1.35 ui-monospace,Consolas,monospace;color:var(--dim)}
+.proto .neg{color:var(--accent)}
+.proto .neg.stale{color:var(--dim);text-decoration:line-through}
+.proto input[type=checkbox]{width:18px;height:18px;accent-color:#ff6b9a;cursor:pointer;margin:0}
+.proto input[type=checkbox]:disabled{opacity:.35;cursor:default}
+.tinybtn{min-height:24px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:#fff;
+  color:var(--soft);font-size:10.5px;font-weight:600}
+.tinybtn:hover{border-color:var(--accent);color:var(--accent)}
+
+@media(max-width:640px){.proto{grid-template-columns:minmax(72px,1fr) repeat(4,minmax(28px,1fr)) 64px}
+  .proto>div{padding:7px 5px}.proto>div.nmc{font-size:11px}.tinybtn{padding:0 5px}}
+/* ---- 屏幕照片（2026.11.11） ---- */
+.ph-stage{position:relative;width:100%;aspect-ratio:960/376;border-radius:14px;overflow:hidden;
+  background:#101014;border:1px solid var(--line);cursor:grab;touch-action:none}
+.ph-stage canvas{width:100%;height:100%;display:block}
+.ph-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);
+  font-size:13px;pointer-events:none}
+.ph-bar{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ph-lb{font-size:12px;color:var(--muted)}
+.ph-bar input[type=range]{flex:1;min-width:90px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">CP</div>
+      <div>
+        <h1>Charge<em>Pro</em>Max</h1>
+        <p><span id="apName">桌面时间终端 · 控制台</span><span class="ver" id="fwVer">固件 --</span></p>
+      </div>
+    </div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="dotText">连接中</span></div>
+  </header>
+
+  <nav class="menu" id="mainMenu">
+    <button class="active" data-tab="monitor" onclick="setTab('monitor')">监控</button>
+    <button data-tab="settings" onclick="setTab('settings')">设置</button>
+    <button data-tab="message" onclick="setTab('message')">留言</button>
+  </nav>
+  <div class="submenu" id="submenu" hidden>
+    <button class="active" data-sub="net" onclick="setSub('net')">网络</button>
+    <button data-sub="time" onclick="setSub('time')">时间</button>
+    <button data-sub="display" onclick="setSub('display')">显示</button>
+    <button data-sub="photo" onclick="setSub('photo')">照片</button>
+    <button data-sub="proto" onclick="setSub('proto')">充电协议</button>
+    <button data-sub="cal" onclick="setSub('cal')">校准</button>
+    <button data-sub="fan" onclick="setSub('fan')">风扇</button>
+    <button data-sub="wx" onclick="setSub('wx')">天气</button>
+  </div>
+
+  <section class="panel overview reveal" data-cat="monitor">
+    <div>
+      <div class="eyebrow">DEVICE TIME</div>
+      <div class="device-clock"><span id="curTime">--:--</span><span class="sec" id="curSec">--</span></div>
+      <div class="device-date" id="timeSrc">正在读取设备时间…</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>WI-FI</span><strong id="statWifi">--</strong></div>
+      <div class="stat"><span>信号强度</span><strong id="statRssi">--</strong></div>
+      <div class="stat"><span>运行时间</span><strong id="statUp">--</strong></div>
+      <div class="stat"><span>存储空间</span><strong id="statSto">--</strong></div>
+      <div class="stat"><span>来源</span><strong id="statSrc">--</strong></div>
+      <div class="stat"><span>IP</span><strong id="statIp">--</strong></div>
+    </div>
+  </section>
+
+  <section class="panel reveal" data-cat="monitor" style="--d:.04s">
+    <div class="panel-head">
+      <div class="ico">⚡</div>
+      <div><h2>实时监测</h2><p>输入电压/电流/功率、温度，以及 8 个口位的电压/电流/功率</p></div>
+      <span class="step">LIVE</span>
+    </div>
+    <div class="meas-stats">
+      <div class="stat"><span>输入电压</span><strong id="mVin">--</strong></div>
+      <div class="stat"><span>输入电流</span><strong id="mIin">--</strong></div>
+      <div class="stat"><span>输入功率</span><strong id="mPin">--</strong></div>
+      <div class="stat"><span>温度</span><strong id="mTemp">--</strong></div>
+    </div>
+    <div class="ports" id="portGrid"></div>
+  </section>
+
+  <div class="grid2" id="settingsGrid">
+    <section class="panel reveal" data-cat="time" style="--d:.05s">
+      <div class="panel-head">
+        <div class="ico">⏱</div>
+        <div><h2>时间</h2><p>连上网后自动 NTP 对时；无网时用手机时间一键校准</p></div>
+        <span class="step">01</span>
+      </div>
+      <button class="btn" style="width:auto" onclick="syncTime()">用本机时间校时</button>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.08s">
+      <div class="panel-head">
+        <div class="ico">☀️</div>
+        <div><h2>屏幕亮度</h2><p>拖动即时生效，松手自动保存</p></div>
+        <span class="step">02</span>
+      </div>
+      <div class="range-row" style="margin-top:6px">
+        <input class="range" type="range" id="bl" min="5" max="100" value="100">
+        <span class="range-val" id="blVal">100%</span>
+      </div>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.11s">
+      <div class="panel-head">
+        <div class="ico">⚡</div>
+        <div><h2>数据刷新</h2><p>屏幕电压/电流刷新间隔；0.1 秒更跟手，也更耗电</p></div>
+        <span class="step">07</span>
+      </div>
+      <div class="field">
+        <label class="f">刷新间隔</label>
+        <select id="refInt" onchange="saveRefresh()">
+          <option value="100">0.1 秒（10 次/秒）</option>
+          <option value="500">0.5 秒（2 次/秒）</option>
+          <option value="1000">1 秒（1 次/秒）</option>
+        </select>
+      </div>
+      <div class="hint" id="refState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.14s">
+      <div class="panel-head">
+        <div class="ico">🗂</div>
+        <div><h2>页面顺序</h2><p>默认：P1 时间 → P2 天气 → P3 四路 → P4 八口 → P5 大屏时间 → P6 照片；保存后下一次切页生效</p></div>
+        <span class="step">06</span>
+      </div>
+      <div id="orderList"></div>
+      <button class="btn" style="margin-top:4px" onclick="saveOrder()">保存顺序</button>
+      <div class="hint" id="orderState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.15s">
+      <div class="panel-head">
+        <div class="ico">🖼</div>
+        <div><h2>大屏时间样式</h2><p>第 5 页的两套排版，选完屏幕上那一页立刻重建；断电保留，只影响这一页</p></div>
+        <span class="step">12</span>
+      </div>
+      <div class="field">
+        <label class="f">样式</label>
+        <select id="bcStyle" onchange="saveBcStyle()">
+          <option value="0">样式1 · 经典粉底（时间居中，日期贴屏幕底）</option>
+          <option value="1">样式2 · 蓝白卡片（冷蓝底 + 光斑，星期胶囊，留言一行，冒号每秒闪）</option>
+        </select>
+      </div>
+      <div class="hint">两套用的是同一套时间 / 天气 / 天数数据，只是排版不同；样式2 的留言就是「留言」里那句话，纯文字显示，不额外加字段。</div>
+      <div class="hint" id="bcState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="display" style="--d:.16s">
+      <div class="panel-head">
+        <div class="ico">🖼️</div>
+        <div><h2>图片与文件</h2><p>存到机器上那块 7.7MB 可写分区，断电不丢；单个最大 8MB</p></div>
+        <span class="step">13</span>
+      </div>
+      <div class="fsbar"><i id="fsBar"></i></div>
+      <div class="hint" id="fsInfo">正在读取存储…</div>
+      <div class="scan-panel" id="fsList" style="margin:8px 0 0"></div>
+      <div class="input-row" style="margin-top:11px">
+        <input type="file" id="fsFile" accept=".png,.jpg,.jpeg,.bmp,.rgb565,.bin" style="flex:1;min-width:0;font-size:12px">
+        <button class="btn" style="flex:0 0 auto;width:auto;padding:0 16px" onclick="uploadFile()">上传</button>
+      </div>
+      <div class="hint" id="fsState">文件名只能是 ASCII / 数字 / . _ -，后缀 png · jpg · jpeg · bmp · rgb565 · bin。上传期间屏幕可能轻微发花，是 flash 写在让总线，属正常。</div>
+    </section>
+
+    <section class="panel reveal" data-cat="photo" style="--d:.18s">
+      <div class="panel-head">
+        <div class="ico">📷</div>
+        <div><h2>屏幕照片</h2><p>选一张照片，拖动挑位置、滑块缩放；传到机器后，屏幕「照片」页就显示它</p></div>
+        <span class="step">14</span>
+      </div>
+      <div class="ph-stage" id="phStage">
+        <canvas id="phCanvas" width="960" height="376"></canvas>
+        <div class="ph-empty" id="phEmpty">点这里选一张照片</div>
+      </div>
+      <div class="ph-bar">
+        <button class="btn" style="width:auto;padding:0 14px" onclick="phFile.click()">换一张</button>
+        <span class="ph-lb">缩放</span>
+        <input type="range" id="phZoom" min="100" max="400" value="100" oninput="phScale(this.value)">
+        <button class="btn primary" style="width:auto;padding:0 16px" onclick="phUpload()">传到屏幕</button>
+      </div>
+      <div class="hint" id="phState">画面就是屏幕的 960×376；照片会先转成 16 位色再存进机器，约占 705 KB。上传时屏幕可能轻微发花（flash 写在让总线），属正常。</div>
+      <input type="file" id="phFile" accept="image/*" hidden onchange="phPick(this.files[0])">
+
+    </section>
+
+    <section class="panel reveal" data-cat="proto" style="--d:.17s">
+      <div class="panel-head">
+        <div class="ico">🔌</div>
+        <div><h2>快充协议开关</h2><p>按手册（RG108_3 v1.2）逐项控制这一路允许协商哪些协议、要不要线补；改动立即下发并回读校验，断电保留</p></div>
+        <span class="step">08</span>
+      </div>
+      <div class="proto" id="protoGrid"></div>
+      <div class="input-row" style="margin-top:11px">
+        <button class="btn ghost" style="flex:1" onclick="protoPreset('pps_off')">四路关闭 PPS</button>
+        <button class="btn ghost" style="flex:1" onclick="protoPreset('pps_on')">四路打开 PPS</button>
+        <button class="btn ghost" style="flex:1" onclick="protoPreset('all_on')">全部恢复开启</button>
+      </div>
+      <div class="hint" id="protoState">正在读取四路开关…</div>
+      <div class="hint"><b>关 PPS</b>：只清 Reg0x124 的 4 个档位位没用（0x125 bit6 默认 1，芯片会自己生成 PPS）。
+        这一行会一起写 0x125 bit6=0 + 0x124 bit7-4=0。通路1=C 口、通路2=A 口。</div>
+      <div class="hint"><b>线补（最后三行）</b>：按输出电流抬高 Vout 补偿线材压降。100mV/A 比 65mV/A 补得多（3A 差 105mV），长线选 100。
+        「线补」同时管低页 0x14 bit0（0=有）和高页 0x113 bit6，两处都到位才算开；「快充下线补」= 0x113 bit4。
+        出厂默认：开 / 快充下也开 / 65mV/A。</div>
+    </section>
+
+    <section class="panel reveal" data-cat="cal" style="--d:.19s">
+      <div class="panel-head">
+        <div class="ico">🎯</div>
+        <div><h2>电压电流校准</h2><p>口上读数来自 SW3538 自带 ADC，实测比参考表高约 3%。按路修正，A/C 两口共用一组系数，断电保留</p></div>
+        <span class="step">10</span>
+      </div>
+      <div class="hint" style="margin:0 0 9px">每路四个框：<b>电压系数‰ · 电压偏移mV · 电流系数‰ · 电流偏移mA</b>，1000 / 0 就是不改。</div>
+      <div id="calGrid"></div>
+      <div class="input-row" style="margin-top:11px">
+        <button class="btn ghost" style="flex:1" onclick="calReset()">全部恢复默认（1000 / 0）</button>
+      </div>
+      <div class="hint" id="calState">正在读取校准参数…</div>
+      <div class="hint"><b>对照折算</b>：参考表插在这一路某个口上，读数稳定后填参考值，点「按当前读数折算」
+        （新系数 = 旧系数 × 参考值 ÷ 当前读数，只动系数不动偏移）。
+        屏上量的是<b>口输出端</b>：表在线尾时 5A 会差 0.2~0.4V，那是线损不是误差，别折进电压系数。</div>
+      <div class="hint">顶栏总输入走 INA226，和这里无关。</div>
+    </section>
+
+    <section class="panel reveal" data-cat="fan" style="--d:.20s">
+      <div class="panel-head">
+        <div class="ico">🌀</div>
+        <div><h2>风扇</h2><p>GPIO15 PWM（8 位 / 25kHz）；自动模式按板温走原厂曲线，2 秒一次，参数可改，断电保留</p></div>
+        <span class="step">11</span>
+      </div>
+      <div class="field">
+        <label class="f">运行模式</label>
+        <div class="input-row">
+          <select id="fanMode" style="flex:1.4">
+            <option value="0">自动 · 按温度曲线</option>
+            <option value="1">手动 · 固定占空比</option>
+            <option value="2">关闭 · 过温仍强制转</option>
+          </select>
+          <div style="flex:1;display:flex;align-items:center;gap:8px">
+            <span style="font-size:12px;color:var(--soft);white-space:nowrap">手动占空比</span>
+            <input type="number" id="fanManual" min="0" max="100" step="1" value="60">
+            <span style="font-size:12px;color:var(--soft)">%</span>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="f">温度曲线：起始温度℃ → 起步占空比% → 全速温度℃ → 全速占空比%</label>
+        <div class="input-row">
+          <input type="number" id="fanStart" min="0" max="120" step="0.5" value="40">
+          <input type="number" id="fanMin" min="0" max="100" step="1" value="30">
+          <input type="number" id="fanFull" min="1" max="150" step="0.5" value="65">
+          <input type="number" id="fanMax" min="0" max="100" step="1" value="100">
+        </div>
+      </div>
+      <div class="field">
+        <label class="f">过温强制线 ℃（到这条线不管什么模式一律拉满，原厂没有这层保护）</label>
+        <div class="input-row">
+          <input type="number" id="fanFloor" min="45" max="90" step="0.5" value="70">
+          <button class="btn ghost" style="flex:0 0 auto" onclick="saveFan()">保存</button>
+          <button class="btn ghost" style="flex:0 0 auto" onclick="refreshFan()">刷新状态</button>
+        </div>
+      </div>
+      <div class="hint" id="fanState">正在读取风扇设置…</div>
+      <div class="hint" id="fanLive">--</div>
+      <div class="hint"><b>风扇</b>：默认曲线 40℃ 起转 / 30% 起步 / 65℃ 全速，2 秒一次（原厂还原值）。
+        <b>PWM 频率原厂没恢复出来</b>，这里按四线风扇通用的 25kHz。这台机器<b>没有过温切断</b>，风扇是唯一热反馈，
+        所以「关闭」模式也保留强制线。</div>
+    </section>
+
+    <section class="panel reveal" data-cat="net" style="--d:.12s">
+      <div class="panel-head">
+        <div class="ico">📶</div>
+        <div><h2>网络</h2><p>扫描并选择 2.4GHz Wi-Fi，保存后自动连接</p></div>
+        <span class="step">03</span>
+      </div>
+      <div class="field">
+        <div class="input-row">
+          <input type="text" id="ssid" placeholder="点下方列表自动填入，或手动输入" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="btn ghost" style="min-width:52px" id="scanBtn" onclick="scan()" title="扫描附近 Wi-Fi">扫描</button>
+        </div>
+      </div>
+      <div class="scan-panel" id="aplist" hidden></div>
+      <div class="field" style="margin-top:12px">
+        <label class="f">Wi-Fi 密码</label>
+        <input type="password" id="pass" placeholder="开放网络留空" autocomplete="new-password">
+      </div>
+      <button class="btn" onclick="saveWifi()">保存并连接</button>
+      <div class="hint" id="wifiState">-</div>
+    </section>
+
+    <section class="panel reveal" data-cat="message" style="--d:.16s">
+      <div class="panel-head">
+        <div class="ico">💌</div>
+        <div><h2>留言与纪念日</h2><p>保存后立即显示到屏幕，断电不丢</p></div>
+        <span class="step">04</span>
+      </div>
+      <div class="field">
+        <label class="f">留言（屏幕显示，最多两行）</label>
+        <input type="text" id="msg" placeholder="今天也要一起吃饭" maxlength="60">
+      </div>
+      <div class="field">
+        <label class="f">在一起的纪念日（起始日算第 1 天）</label>
+        <input type="date" id="ann" value="2024-05-20">
+      </div>
+      <button class="btn" onclick="saveCouple()">保存到屏幕</button>
+    </section>
+
+    <section class="panel reveal" data-cat="message" style="--d:.18s">
+      <div class="panel-head">
+        <div class="ico">🗒</div>
+        <div><h2>两张卡片显示什么</h2><p>版式不变，只是各自选内容：纪念日天数 / 另一个日期的天数 / 留言</p></div>
+        <span class="step">09</span>
+      </div>
+      <div class="field">
+        <label class="f">第 1 卡片（左）</label>
+        <select id="c1ty">
+          <option value="0">在一起多少天（纪念日）</option>
+          <option value="1">另一个日期的天数</option>
+          <option value="2">留言</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="f">卡片顶部标题（留空 = 自动）</label>
+        <input type="text" id="c1ti" maxlength="10" placeholder="默认「在一起」" autocomplete="off">
+      </div>
+      <div class="field" id="c1dWrap" hidden>
+        <label class="f">那个日期（留空 = 用纪念日）</label>
+        <input type="date" id="c1d">
+      </div>
+      <div class="field">
+        <label class="f">第 2 卡片（右）</label>
+        <select id="mgty">
+          <option value="0">在一起多少天（纪念日）</option>
+          <option value="1">另一个日期的天数</option>
+          <option value="2">留言</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="f">卡片顶部标题（留空 = 自动）</label>
+        <input type="text" id="mgti" maxlength="10" placeholder="默认「留言」" autocomplete="off">
+      </div>
+      <div class="field" id="mgdWrap" hidden>
+        <label class="f">那个日期（留空 = 用纪念日）</label>
+        <input type="date" id="mgd">
+      </div>
+      <div class="field" id="rotWrap" hidden>
+        <label class="f">显示留言的那张怎么刷新</label>
+        <div class="input-row">
+          <select id="msgRot" style="flex:1.4">
+            <option value="0">固定显示留言</option>
+            <option value="1">留言 ↔ 纪念日天数 轮换</option>
+          </select>
+          <select id="msgIv" style="flex:1;max-width:130px">
+            <option value="10">10 秒</option><option value="30">30 秒</option>
+            <option value="60">1 分钟</option><option value="300">5 分钟</option>
+            <option value="600">10 分钟</option><option value="3600">1 小时</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" style="margin-top:2px" onclick="saveCards()">保存到屏幕</button>
+      <div class="hint" id="cardState">正在读取卡片设置…</div>
+      <div class="hint">天数卡片沿用原来那张「标题 + 大数字 + 天 + 进度条 + 副文案」。
+        日期已过显示「从那天起第 N 天」，没到显示「还有 N 天」；不填日期就用纪念日。</div>
+    </section>
+
+    <section class="panel reveal" data-cat="wx" style="--d:.2s">
+      <div class="panel-head">
+        <div class="ico">🌤</div>
+        <div><h2>天气</h2><p>心知天气私钥；保存后设备立即拉取，之后每 30 分钟自动更新</p></div>
+        <span class="step">05</span>
+      </div>
+      <div class="field">
+        <label class="f">API 私钥</label>
+        <input type="password" id="wxKey" placeholder="粘贴心知控制台的私钥" autocomplete="new-password" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="f">城市</label>
+        <input type="text" id="wxCity" placeholder="如 邵阳（中文城市名或拼音）" maxlength="24" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="f">自动刷新间隔</label>
+        <select id="wxInt">
+          <option value="5">5 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="30" selected>30 分钟</option>
+          <option value="60">60 分钟</option>
+          <option value="120">120 分钟</option>
+        </select>
+      </div>
+      <button class="btn" onclick="saveWeather()">保存并立即刷新</button>
+      <div class="input-row" style="margin-top:9px">
+        <button class="btn ghost" style="flex:1" onclick="clearWeather()">清除密钥</button>
+        <button class="btn ghost" style="flex:1" onclick="refreshWeather()">刷新状态</button>
+      </div>
+      <div class="hint" id="wxState">-</div>
+    </section>
+  </div>
+
+  <footer>ChargeProMax · ESP32-S3 · ST7701SN 960×376</footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let selAp=null, blTimer=null;
+
+function toast(t,err){const e=$('toast');e.textContent=t;e.className='toast show'+(err?' error':'');
+  clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200);}
+async function jfetch(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(r.status);return r.json();}
+async function post(url,body){return jfetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}
+
+const WK=['日','一','二','三','四','五','六'];
+async function refresh(){
+  try{
+    const s=await jfetch('/api/status');
+    if(s.time&&s.time.length>=16){
+      const d=s.time;                       // "2026-10-25 03:24:20"
+      $('curTime').textContent=d.slice(11,16);
+      $('curSec').textContent=d.slice(17,19);
+      const dt=new Date(d.replace(' ','T'));
+      $('timeSrc').textContent=(d.slice(0,10))+' 星期'+WK[dt.getDay()]+' · 来源 '+(s.src==='ntp'?'NTP':s.src==='manual'?'手动':'未校时');
+    }
+    $('statWifi').textContent=s.wifi==='CONNECTED'?s.ssid:s.wifi==='OFF'?'未配置':s.wifi==='CONNECTING'||s.wifi==='RETRY'?'连接中…':'失败';
+    // 信号强度
+    if(s.wifi==='CONNECTED'&&s.rssi){
+      const q=s.rssi>-55?'优':s.rssi>-67?'良':s.rssi>-78?'中':'弱';
+      $('statRssi').textContent=s.rssi+' dBm · '+q;
+    }else $('statRssi').textContent='--';
+    // 运行时间
+    {
+      const u=s.up_s||0, d=Math.floor(u/86400), h=Math.floor(u%86400/3600), m=Math.floor(u%3600/60);
+      $('statUp').textContent=(d?d+'天 ':'')+(d||h?h+'时':'')+m+'分';
+    }
+    // 用户数据存储（剩余 / 总量）
+    if(s.sto_total){
+      const f=b=>b>=1048576?(b/1048576).toFixed(1)+'MB':(b/1024).toFixed(0)+'KB';
+      $('statSto').textContent=f(s.sto_total-s.sto_used)+' 可用 / '+f(s.sto_total);
+    }else $('statSto').textContent='--';
+    $('statSrc').textContent=s.src==='ntp'?'NTP':s.src==='manual'?'手动':'-';
+    $('statIp').textContent=s.ip;
+    // 固件版本（编译日期 · 编译时刻），一眼看出跑的是哪一版
+    if(s.ver) $('fwVer').textContent='固件 '+s.ver+(s.built?' · '+s.built:'');
+    $('apName').textContent=s.ap+' · 桌面时间终端';
+    const dot=$('dot'),dt=$('dotText');
+    if(s.wifi==='CONNECTED'){dot.className='dot online';dt.textContent='已联网 · '+s.ssid;}
+    else if(s.wifi==='CONNECTING'||s.wifi==='RETRY'){dot.className='dot warn';dt.textContent='Wi-Fi 连接中';}
+    else{dot.className='dot';dt.textContent='离线模式';}
+    $('wifiState').textContent='状态：'+s.wifi+(s.ip&&s.ip!=='-'?(' · IP '+s.ip):'');
+    if(document.activeElement!==$('bl')){ $('bl').value=s.bl; setFill(s.bl); }
+  }catch(e){}
+}
+
+async function syncTime(){
+  try{ await post('/api/time',{epoch_ms:Date.now()}); toast('✓ 已按本机时间校时'); refresh(); }
+  catch(e){ toast('校时失败，请重试',true); }
+}
+
+async function scan(){
+  const b=$('scanBtn'); b.disabled=true; b.innerHTML='<span class="spin"></span>';
+  const p=$('aplist'); p.hidden=false;
+  p.innerHTML='<div class="scan-empty"><span class="spin"></span>&nbsp;正在扫描附近网络…</div>';
+  try{
+    await jfetch('/api/wifiscan');
+    let d=null;
+    for(let i=0;i<20;i++){
+      await new Promise(r=>setTimeout(r,700));
+      try{ const r=await jfetch('/api/wifiscan/result'); if(r&&r.done){d=r;break;} }catch(e){}
+    }
+    if(!d||!d.aps.length){ p.innerHTML='<div class="scan-empty">没扫到网络，再点一次「扫描」试试</div>'; }
+    else{
+      p.innerHTML=d.aps.map(a=>
+        '<div class="ap'+(selAp===a.ssid?' sel':'')+'" onclick="pickAp(this,\''+a.ssid.replace(/'/g,"\\'")+'\')">'+
+        '<span class="bars l'+(a.rssi>-55?4:a.rssi>-67?3:a.rssi>-78?2:1)+'"><i></i><i></i><i></i><i></i></span>'+
+        '<span class="name">'+a.ssid+'</span><span class="lock">'+(a.lock?'🔒':'开放')+'</span>'+
+        '<span class="rssi">'+a.rssi+'dBm</span></div>').join('');
+    }
+  }catch(e){ p.innerHTML='<div class="scan-empty">扫描失败，请重试</div>'; }
+  b.disabled=false; b.textContent='扫描';
+}
+function pickAp(el,ssid){ selAp=ssid; $('ssid').value=ssid; $('pass').focus();
+  document.querySelectorAll('.ap').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); }
+
+async function saveWifi(){
+  const ssid=$('ssid').value.trim(); if(!ssid){toast('先选择或填写 Wi-Fi 名称',true);return;}
+  try{ await post('/api/settings',{ssid:ssid,pass:$('pass').value,tz_min:480});
+       toast('已保存，正在连接「'+ssid+'」…'); refresh(); }
+  catch(e){ toast('保存失败',true); }
+}
+
+async function saveCouple(){
+  const msg=$('msg').value.trim()||'今天也要一起吃饭';
+  try{ await post('/api/couple',{msg:msg,ann:$('ann').value}); toast('✓ 已更新到屏幕'); }
+  catch(e){ toast('保存失败',true); }
+}
+
+async function refreshWeather(){
+  try{
+    const w=await jfetch('/api/weather');
+    const el=$('wxState');
+    if(!w.key_set){
+      el.innerHTML='未设置密钥 —— 粘贴心知私钥后保存，设备会自动拉取';
+    }else if(w.busy){
+      el.innerHTML='<span class="spin"></span>&nbsp;正在拉取天气…';
+    }else if(w.ok){
+      el.textContent='已更新 · '+w.city+' '+w.temp+'℃ '+w.text+' · '+w.upd+'（每 '+(w.interval||30)+' 分钟）';
+    }else{
+      el.textContent='拉取失败：'+w.err+(w.has_data?'（屏幕仍显示上次数据）':'');
+    }
+    if(w.city&&!$('wxCity').value)$('wxCity').value=w.city;
+    if(w.interval&&document.activeElement!==$('wxInt')) $('wxInt').value=w.interval;
+    $('wxKey').placeholder=w.key_set?'已设置（留空则保持原密钥）':'粘贴心知控制台的私钥';
+  }catch(e){}
+}
+async function saveWeather(){
+  const key=$('wxKey').value.trim(), city=$('wxCity').value.trim();
+  if(!key&&!$('wxKey').placeholder.startsWith('已设置')){ toast('先填写心知 API 私钥',true); return; }
+  try{
+    await post('/api/weather',{key:key,city:city,interval:+$('wxInt').value});
+    $('wxKey').value='';
+    toast('✓ 已保存，设备正在刷新天气');
+    setTimeout(refreshWeather,900);
+  }catch(e){ toast('保存失败',true); }
+}
+async function clearWeather(){
+  const city=$('wxCity').value.trim();
+  try{ await post('/api/weather',{clear:true,city:city}); $('wxKey').value=''; toast('已清除密钥'); refreshWeather(); }
+  catch(e){ toast('操作失败',true); }
+}
+
+function setFill(v){
+  $('blVal').textContent=v+'%';
+  $('bl').style.setProperty('--fill',v+'%');
+  $('bl').style.background='linear-gradient(90deg,var(--accent) 0%,var(--accent) '+v+'%,var(--line2) '+v+'%,var(--line2) 100%)';
+}
+function blPush(save){
+  const v=+$('bl').value; setFill(v);
+  clearTimeout(blTimer);
+  blTimer=setTimeout(()=>post('/api/backlight',{bl:v}).catch(()=>{}),120);
+  if(save) post('/api/backlight',{bl:v}).catch(()=>{});
+}
+$('bl').addEventListener('input',()=>blPush(false));
+$('bl').addEventListener('change',()=>blPush(true));
+
+// ---------------- 二级菜单 ----------------
+let curTab='monitor', curSub='net', order=[0,1,2,3,4,5];
+const PAGE_NAMES=['时间','天气','四路','八口','大屏时间','照片'];
+const PORT_NAMES=['1A','2A','3A','4A','1C','2C','3C','4C'];
+
+function applyFilter(){
+  document.querySelectorAll('[data-cat]').forEach(el=>{
+    const c=el.dataset.cat;
+    const show = curTab==='monitor' ? c==='monitor'
+               : curTab==='message' ? c==='message'
+               : c===curSub;
+    el.hidden=!show;
+  });
+  $('submenu').hidden = curTab!=='settings';
+  document.querySelectorAll('#mainMenu button').forEach(b=>b.classList.toggle('active',b.dataset.tab===curTab));
+  document.querySelectorAll('#submenu button').forEach(b=>b.classList.toggle('active',b.dataset.sub===curSub));
+  const grid=$('settingsGrid');
+  const vis=[...grid.querySelectorAll(':scope > [data-cat]')].filter(e=>!e.hidden);
+  grid.classList.toggle('single', vis.length<=1);
+}
+function setTab(t){ curTab=t; if(t==='settings'&&!curSub) curSub='net'; applyFilter(); if(t==='monitor') refreshMeas(); }
+function setSub(s){ curSub=s; curTab='settings'; applyFilter();
+  if(s==='proto'&&!protoData) loadProto();
+  if(s==='cal'&&!calData) loadCal();
+  if(s==='fan') refreshFan();
+  if(s==='card'&&!cardData) loadCards();
+  if(s==='display'&&!fsLoaded) loadFiles(); }
+
+// ---------------- 页面顺序 ----------------
+async function loadOrder(){
+  try{ const r=await jfetch('/api/page_order'); if(r.order&&r.order.length===6) order=r.order.slice(); }catch(e){}
+  renderOrder();
+}
+function renderOrder(){
+  $('orderList').innerHTML=order.map((id,i)=>
+    '<div class="order-row"><span class="pos">P'+(i+1)+'</span><span class="n">'+PAGE_NAMES[id]+'</span>'+
+    '<button onclick="moveOrder('+i+',-1)" '+(i===0?'disabled':'')+'>↑</button>'+
+    '<button onclick="moveOrder('+i+',1)" '+(i===order.length-1?'disabled':'')+'>↓</button></div>').join('');
+}
+function moveOrder(i,d){ const j=i+d; if(j<0||j>=order.length) return; const t=order[i]; order[i]=order[j]; order[j]=t; renderOrder(); }
+async function saveOrder(){
+  try{
+    await post('/api/page_order',{p0:order[0],p1:order[1],p2:order[2],p3:order[3],p4:order[4],p5:order[5]});
+    $('orderState').textContent='已保存，下一次切页生效';
+    toast('✓ 页面顺序已保存');
+  }catch(e){ $('orderState').textContent='保存失败'; toast('保存失败',true); }
+}
+
+// ---------------- 实时监测 ----------------
+async function refreshMeas(){
+  if(curTab!=='monitor') return;  // 不在监控页就不轮询，少给 WiFi/显示加负载
+  try{
+    const m=await jfetch('/api/meas');
+    $('mVin').textContent=m.ina_ok?Number(m.vin).toFixed(2)+' V':'--';
+    $('mIin').textContent=m.ina_ok?Number(m.iin).toFixed(2)+' A':'--';
+    $('mPin').textContent=m.ina_ok?Number(m.pin).toFixed(1)+' W':'--';
+    $('mTemp').textContent=m.tmp_ok?Number(m.temp).toFixed(1)+' ℃':'--';
+    if(!m.ports) return;
+    $('portGrid').innerHTML=m.ports.map((p,i)=>{
+      const on=!!p.on;
+      return '<div class="port'+(on?' on':'')+'"><b>'+PORT_NAMES[i]+(on?' · 运行':' · 未启用')+'</b>'+
+        '<div class="v">'+(on?Number(p.v).toFixed(2):'--')+' <small>V</small></div>'+
+        '<div class="a">'+(on?Number(p.i).toFixed(3):'--')+' A</div>'+
+        '<div class="p">'+(on?Number(p.p).toFixed(1):'--')+' W</div></div>';
+    }).join('');
+  }catch(e){}
+}
+
+// ---------------- 屏幕照片 / 动图（2026.11.11） ----------------
+// 设备端不解码：浏览器把画面按 960x376 裁好、转 RGB565 原样传过去。
+//   单张 → /data/photo.rgb565（721,920 B）
+//   动图 → /data/anim.rgb565（16B 头 + N 帧，每帧同样 721,920 B）
+// 两者互斥，上传前先删另一个，设备端哪存在播哪个（动画优先）。
+let phImg=null, phZ=1, phOx=0, phOy=0, phDrag=null, phBusy=false;
+
+function phPaint(ctx, src, sw, sh){                 // 按当前取景画到 960x376
+  const s=Math.max(960/sw, 376/sh)*phZ;
+  const w=sw*s, h=sh*s;
+  phOx=Math.min(0, Math.max(960-w, phOx));          // 夹住，别露黑缝
+  phOy=Math.min(0, Math.max(376-h, phOy));
+  ctx.drawImage(src, phOx, phOy, w, h);
+}
+
+function phDraw(){
+  const ctx=$('phCanvas').getContext('2d');
+  ctx.fillStyle='#000'; ctx.fillRect(0,0,960,376);
+  if(!phImg) return;
+  phPaint(ctx, phImg, phImg.width, phImg.height);
+}
+
+function phTo565(ctx){                              // 低字节在前，和 LVGL/面板一致
+  const d=ctx.getImageData(0,0,960,376).data;
+  const out=new Uint8Array(960*376*2);
+  for(let i=0,j=0;i<d.length;i+=4){
+    const v=((d[i]>>3)<<11)|((d[i+1]>>2)<<5)|(d[i+2]>>3);
+    out[j++]=v&0xFF; out[j++]=v>>8;
+  }
+  return out;
+}
+
+function phSetImg(bmp){                              // 取景参考帧就位
+  phImg=bmp; phZ=1; $('phZoom').value=100;
+  const s=Math.max(960/bmp.width, 376/bmp.height);
+  phOx=(960-bmp.width*s)/2; phOy=(376-bmp.height*s)/2;
+  $('phEmpty').hidden=true; phDraw();
+}
+
+function phPick(file){
+  if(!file) return;
+  createImageBitmap(file).then(bmp=>{
+    phSetImg(bmp);
+    $('phState').textContent='拖动画面挑位置，滑块缩放；满意了按「传到屏幕」。';
+  }).catch(()=>toast('这张图读不了',true));
+}
+
+function phScale(v){
+  const nz=+v/100, k=nz/phZ;
+  phOx=480-(480-phOx)*k; phOy=188-(188-phOy)*k;   // 以画面中心为锚点缩放
+  phZ=nz; phDraw();
+}
+
+async function phDelete(name){ try{ await post('/api/files/del',{name}); }catch(e){} }
+
+async function phUpload(){
+  if(!phImg){ toast('先选一张照片',true); return; }
+  if(phBusy) return;
+  phBusy=true;
+  const st=$('phState');
+  try{
+    st.textContent='正在转成 16 位色…';
+    const out=phTo565($('phCanvas').getContext('2d'));
+    await phDelete('anim.rgb565');                  // 单张和动图互斥
+    st.textContent='正在上传 705 KB…（几秒钟，别关页面）';
+    const r=await fetch('/api/files?name=photo.rgb565',{method:'POST',body:out});
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.err||'设备拒收');
+    st.textContent='已存到机器（'+(j.size/1024).toFixed(0)+' KB）。切到「照片」页就能看到。';
+    toast('✓ 照片已传到屏幕');
+  }catch(e){
+    st.textContent='上传失败：'+e.message;
+    toast('上传失败',true);
+  }finally{ phBusy=false; }
+}
+
+(function(){
+  const st=$('phStage');
+  st.addEventListener('pointerdown',e=>{
+    if(!phImg){ $('phFile').click(); return; }
+    phDrag={x:e.clientX,y:e.clientY,ox:phOx,oy:phOy};
+    st.setPointerCapture(e.pointerId); st.style.cursor='grabbing';
+  });
+  st.addEventListener('pointermove',e=>{
+    if(!phDrag) return;
+    const k=960/st.getBoundingClientRect().width;   // CSS 宽度 → 画布像素
+    phOx=phDrag.ox+(e.clientX-phDrag.x)*k;
+    phOy=phDrag.oy+(e.clientY-phDrag.y)*k;
+    phDraw();
+  });
+  const end=()=>{ if(phDrag){ phDrag=null; st.style.cursor='grab'; } };
+  st.addEventListener('pointerup',end);
+  st.addEventListener('pointercancel',end);
+})();
+
+// ---------------- 大屏时间样式（V94） ----------------
+async function loadBcStyle(){
+  try{ const r=await jfetch('/api/bcstyle'); if(r&&typeof r.style==='number') $('bcStyle').value=String(r.style); }catch(e){}
+}
+async function saveBcStyle(){
+  const v=+$('bcStyle').value;
+  try{
+    await post('/api/bcstyle',{style:v});
+    $('bcState').textContent='已切换为样式'+(v+1)+'，屏幕上这一页会立刻重画';
+    toast('✓ 大屏样式已切换');
+  }catch(e){ $('bcState').textContent='保存失败'; toast('保存失败',true); loadBcStyle(); }
+}
+
+// ---------------- 图片与文件（V98：/data = 0x810000 那块 7.7MB FAT 分区） ----------------
+let fsLoaded=false;
+const escFs=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtB=b=>b>=1048576?(b/1048576).toFixed(2)+'MB':(b/1024).toFixed(0)+'KB';
+async function loadFiles(){
+  fsLoaded=true;
+  try{
+    const r=await jfetch('/api/files');
+    const tot=r.total||0, used=r.used||0, list=r.files||[];
+    $('fsInfo').textContent=r.ready?('已用 '+fmtB(used)+' / '+fmtB(tot)+' · 剩 '+fmtB(tot-used)+' · '+list.length+' 个文件')
+                                   :'存储没挂上（/data 挂载失败），上传不可用';
+    $('fsBar').style.width=(tot?Math.min(100,used*100/tot):0).toFixed(1)+'%';
+    $('fsList').innerHTML=list.length?list.map(f=>'<div class="ap"><span class="name">'+escFs(f.n)+'</span>'+
+      '<span class="rssi">'+fmtB(f.s)+'</span><button class="btn mini" data-arm="0" onclick="armDel(this,\''+escFs(f.n)+'\')">删除</button></div>').join('')
+      :'<div class="scan-empty">还没有文件</div>';
+  }catch(e){ $('fsInfo').textContent='读不到存储'; }
+}
+function uploadFile(){
+  const inp=$('fsFile'), f=inp.files&&inp.files[0];
+  if(!f){ toast('先选一个文件',true); return; }
+  if(!/^[A-Za-z0-9._-]{4,31}$/.test(f.name)||!/\.(png|jpg|jpeg|bmp|rgb565|bin)$/i.test(f.name)){
+    $('fsState').textContent='文件名不合法：ASCII/数字/._- 4..31 字，后缀 png · jpg · jpeg · bmp · rgb565 · bin'; return; }
+  if(f.size>8*1048576){ $('fsState').textContent='这个 '+fmtB(f.size)+' 超过 8MB 上限'; return; }
+  const xhr=new XMLHttpRequest(), t0=Date.now();
+  xhr.open('POST','/api/files?name='+encodeURIComponent(f.name));
+  xhr.upload.onprogress=e=>{ if(!e.lengthComputable)return;
+    const sec=(Date.now()-t0)/1000;
+    $('fsState').textContent='上传中 '+(e.loaded*100/e.total).toFixed(0)+'%（'+fmtB(e.loaded)+' / '+fmtB(e.total)+
+      (sec>0.5?'，'+(e.loaded/sec/1024).toFixed(0)+'KB/s':'')+'）'; };
+  xhr.onload=()=>{ let j={}; try{ j=JSON.parse(xhr.responseText); }catch(e){}
+    inp.value='';
+    if(j.ok){ $('fsState').textContent='已存 '+j.name+' · '+fmtB(j.size)+' · 用时 '+((Date.now()-t0)/1000).toFixed(1)+' 秒';
+      toast('✓ 已上传'); }
+    else { $('fsState').textContent='失败：'+(j.err||('HTTP '+xhr.status)); toast('上传失败',true); }
+    loadFiles(); };
+  xhr.onerror=()=>{ inp.value=''; $('fsState').textContent='失败：连接中断（文件太大或掉线）'; toast('上传中断',true); };
+  xhr.send(f);
+}
+// 删除用两步确认（按钮自己变「确认删除？」，4 秒内再点才真删）：
+// 原生 confirm() 会阻塞 JS 线程，自动化点不到，手机浏览器上也很难看。
+function armDel(btn,n){
+  if(btn.dataset.arm==='1'){ btn.dataset.arm='0'; btn.textContent='删除'; btn.classList.remove('danger'); delFile(n); return; }
+  btn.dataset.arm='1'; btn.textContent='确认删除？'; btn.classList.add('danger');
+  setTimeout(()=>{ if(btn.dataset.arm==='1'){ btn.dataset.arm='0'; btn.textContent='删除'; btn.classList.remove('danger'); } },4000);
+}
+async function delFile(n){
+  try{ const r=await post('/api/files/del',{name:n});
+    if(r.ok){ toast('已删除 '+n); loadFiles(); } else $('fsState').textContent='删除失败：'+(r.err||'?');
+  }catch(e){ toast('删除失败',true); }
+}
+
+// ---------------- 数据刷新间隔 ----------------
+async function loadRefresh(){
+  try{ const r=await jfetch('/api/refresh'); if(r&&r.ms) $('refInt').value=String(r.ms); }catch(e){}
+}
+async function saveRefresh(){
+  const ms=+$('refInt').value;
+  try{
+    await post('/api/refresh',{ms});
+    $('refState').textContent='已保存：'+(ms/1000).toFixed(1)+' 秒';
+    toast('✓ 刷新间隔已保存');
+  }catch(e){ $('refState').textContent='保存失败'; toast('保存失败',true); }
+}
+
+// ---------------- 快充协议开关（V81：位序 = 固件 proto::kSw，依据 RG108_3 v1.2 手册） ----------------
+const PROTO_SW=[
+  ['苹果 2.4A','0x116.bit4',''],['三星 1.2V','0x116.bit3',''],
+  ['FCP','0x119.bit2',''],['低压 SCP','0x119.bit1',''],['高压 SCP','0x119.bit0',''],
+  ['PE','0x11A.bit7',''],['SFCP','0x11A.bit6',''],['AFC','0x11A.bit5',''],
+  ['QC2.0','0x11A.bit4',''],['QC3.0','0x11A.bit3',''],['QC3+','0x11A.bit2',''],
+  ['QC4+','0x11A.bit1',''],['传音 TFCP','0x11A.bit0',''],
+  ['PD 协议（总）','0x122.bit0','pd'],
+  ['PD 9V 档','0x124.bit0','pd'],['PD 12V 档','0x124.bit1','pd'],
+  ['PD 15V 档','0x124.bit2','pd'],['PD 20V 档','0x124.bit3','pd'],
+  ['PPS 档位','0x124.7-4 + 0x125.6','pps'],
+  ['通路1 · C口','0x11B.bit7','path'],['通路2 · A口','0x11B.bit6','path'],
+  ['线补（压降补偿）','0x14.b0(0=开)+0x113.b6','lc'],
+  ['快充下线补','0x113.b4','lc'],
+  ['线补斜率 100mV/A','0x113.b5（关=65mV/A）','lc'],
+];
+const NEG_NAMES=['未协商','QC 2.0','QC 3.0','QC 3+','FCP','SCP','PD','PPS','PE 1.1',
+                 'PE 2.0','VOOC','VOOC4','-','SFCP','AFC','TFCP'];
+let protoData=null, protoBusy=false;
+
+async function loadProto(){
+  try{ protoData=await jfetch('/api/proto'); renderProto(); }
+  catch(e){ $('protoState').textContent='读取失败：设备没有响应'; }
+}
+
+function renderProto(){
+  if(!protoData||!protoData.ch) return;
+  const ch=protoData.ch;
+  let h='<div class="hd nm">协议开关<small>寄存器位</small></div>';
+  ch.forEach((c,i)=>{
+    const nm=NEG_NAMES[c.neg]||'?';
+    const stale=(c.neg!==0 && c.allow===false);   // 芯片还在报历史值，但开关已关
+    h+='<div class="hd">路'+(i+1)+'<small class="neg'+(stale?' stale':'')+'">'
+      +(stale?nm+'（已关）':nm)+'</small></div>';
+  });
+  h+='<div class="hd">批量<small>四路</small></div>';
+  for(let b=0;b<PROTO_SW.length;b++){
+    const name=PROTO_SW[b][0], bit=PROTO_SW[b][1];
+    h+='<div class="nmc">'+name+'<small>'+bit+'</small></div>';
+    ch.forEach((c,i)=>{
+      const on=(parseInt(c.cfg,16)>>b)&1;
+      h+='<div class="cell"><input type="checkbox" '+(on?'checked':'')+
+         ' onchange="protoSet('+i+','+b+',this.checked)"></div>';
+    });
+    h+='<div class="cell batch"><button class="tinybtn" onclick="protoRow('+b+',true)">开</button>'+
+       '<button class="tinybtn" onclick="protoRow('+b+',false)">关</button></div>';
+  }
+  $('protoGrid').innerHTML=h;
+
+  const bad=[];
+  ch.forEach((c,i)=>{
+    if(!c.ok) bad.push('路'+(i+1)+' 芯片未响应');
+    else if(c.pend) bad.push('路'+(i+1)+' 待补发');
+    else if(c.chip!==c.cfg) bad.push('路'+(i+1)+' 回读 0x'+c.chip+' ≠ 期望 0x'+c.cfg);
+    if(c.err) bad.push('路'+(i+1)+' '+c.err);
+    if(c.viol) bad.push('路'+(i+1)+' 开关已关但芯片仍报出协议 '+c.viol+' 次');
+  });
+  $('protoState').textContent = bad.length ? '⚠ '+bad.join(' · ')
+    : '四路已同步：'+ch.map(c=>'0x'+c.cfg).join(' / ')+'（0xFFFFFF = 24 位全部开启）';
+}
+
+async function protoPost(body){
+  if(protoBusy) return;
+  protoBusy=true;
+  $('protoState').textContent='正在保存…';
+  try{
+    const r=await post('/api/proto',body);
+    protoData=r; renderProto();
+    if(!r.ok){ toast('保存失败',true); protoBusy=false; return; }
+    // 下发由设备主循环执行（web 线程不碰 I2C），这里快速回读确认落到芯片
+    for(let i=0;i<8;i++){
+      const g=await jfetch('/api/proto'); protoData=g; renderProto();
+      if(g.ch.every(c=>!c.pend && c.chip===c.cfg)){ toast('✓ 已写入芯片并回读校验'); protoBusy=false; return; }
+      await new Promise(res=>setTimeout(res,700));
+    }
+    toast('已保存；芯片暂时没应答，设备会自动重试',true);
+  }catch(e){ toast('写入失败',true); loadProto(); }
+  protoBusy=false;
+}
+function protoSet(ch,sw,on){ protoPost({ch,sw,on}); }
+function protoRow(sw,on){ protoPost({ch:-1,sw,on}); }
+function protoPreset(p){ protoPost({ch:-1,preset:p}); }
+
+// ---------------- 电压电流校准 ----------------
+let calData=null, calBusy=false;
+
+async function loadCal(){
+  try{ calData=await jfetch('/api/cal'); renderCal(); $('calState').textContent='已读取四路校准参数'; }
+  catch(e){ $('calState').textContent='读取失败：设备没有响应'; }
+}
+
+function renderCal(){
+  if(!calData||!calData.cal) return;
+  $('calGrid').innerHTML=calData.cal.map((c,i)=>
+    '<div class="field">'+
+      '<label class="f">CH'+(i+1)+'（A/C 共用这一路的系数）</label>'+
+      '<div class="input-row">'+
+        '<input type="number" id="cal_vg'+i+'" min="500" max="1500" step="1" value="'+c.vg+'" title="电压系数（千分比）">'+
+        '<input type="number" id="cal_vo'+i+'" min="-5000" max="5000" step="1" value="'+c.vo+'" title="电压偏移（mV）">'+
+        '<input type="number" id="cal_ig'+i+'" min="500" max="1500" step="1" value="'+c.ig+'" title="电流系数（千分比）">'+
+        '<input type="number" id="cal_io'+i+'" min="-10000" max="10000" step="1" value="'+c.io+'" title="电流偏移（mA）">'+
+        '<button class="btn ghost" style="flex:0 0 auto" onclick="saveCal('+i+')">保存</button>'+
+      '</div>'+
+      '<div class="input-row" style="margin-top:6px">'+
+        '<input type="number" id="refv'+i+'" min="0" step="0.001" placeholder="参考表电压 V">'+
+        '<input type="number" id="refi'+i+'" min="0" step="0.0001" placeholder="参考表电流 A">'+
+        '<button class="btn ghost" style="flex:0 0 auto" onclick="foldCal('+i+')">按当前读数折算</button>'+
+      '</div>'+
+    '</div>').join('');
+}
+
+function calVal(i,k,lo,hi){
+  const v=Number($('cal_'+k+i).value);
+  if(!Number.isFinite(v)||v<lo||v>hi) return null;
+  return Math.round(v);
+}
+
+async function saveCal(i){
+  if(calBusy) return;
+  const vg=calVal(i,'vg',500,1500), vo=calVal(i,'vo',-5000,5000),
+        ig=calVal(i,'ig',500,1500), io=calVal(i,'io',-10000,10000);
+  if(vg===null||vo===null||ig===null||io===null){
+    $('calState').textContent='CH'+(i+1)+' 有框超出范围：系数 500~1500，电压偏移 ±5000mV，电流偏移 ±10000mA';
+    return;
+  }
+  calBusy=true; $('calState').textContent='保存中…';
+  try{
+    await post('/api/cal',{ch:i,vg,vo,ig,io});
+    $('calState').textContent='✓ CH'+(i+1)+' 已保存，下一轮测量就按这组系数显示';
+    calData=await jfetch('/api/cal');   // 设备会钳位，回填真实生效值
+  }catch(e){ $('calState').textContent='保存失败'; }
+  calBusy=false;
+}
+
+// 只折系数、不动偏移；电压电流可以各填一个，没填的那项不碰。
+async function foldCal(i){
+  if(calBusy) return;
+  const rv=Number($('refv'+i).value), ri=Number($('refi'+i).value);
+  if(!(rv>0)&&!(ri>0)){ $('calState').textContent='先填参考表的电压或电流（大于 0 的那项才会被折算）'; return; }
+  calBusy=true;
+  try{
+    const m=await jfetch('/api/meas');
+    if(!m.ports){ $('calState').textContent='读不到当前测量值'; calBusy=false; return; }
+    const a=m.ports[i], c=m.ports[4+i];
+    const live=(a&&c&&a.i>=c.i)?a:c;          // 这一路里电流大的那个口才是在带负载的
+    if(!(live&&live.v>1&&live.i>0.05)){
+      $('calState').textContent='CH'+(i+1)+' 现在没负载，读数太小折不出系数 —— 先插个设备再折';
+      calBusy=false; return;
+    }
+    const c0=calData.cal[i], body={ch:i};
+    if(rv>0) body.vg=Math.round(c0.vg*rv/live.v);
+    if(ri>0) body.ig=Math.round(c0.ig*ri/live.i);
+    if((body.vg!==undefined&&(body.vg<500||body.vg>1500))||
+       (body.ig!==undefined&&(body.ig<500||body.ig>1500))){
+      $('calState').textContent='折算出的系数超出 500~1500，已取消（先确认填的是同一个测点）';
+      calBusy=false; return;
+    }
+    const r=await post('/api/cal',body);
+    $('calState').textContent='✓ CH'+(i+1)+' 折算：电压 '+live.v.toFixed(2)+'V→'+(rv>0?rv.toFixed(3):'不变')+
+      '（系数 '+(r.vg!==undefined?r.vg:c0.vg)+'‰），电流 '+live.i.toFixed(3)+'A→'+(ri>0?ri.toFixed(4):'不变')+
+      '（系数 '+(r.ig!==undefined?r.ig:c0.ig)+'‰）';
+    calData=await jfetch('/api/cal');
+    $('cal_vg'+i).value=calData.cal[i].vg; $('cal_ig'+i).value=calData.cal[i].ig;
+  }catch(e){ $('calState').textContent='折算失败：设备没有响应'; }
+  calBusy=false;
+}
+
+async function calReset(){
+  if(calBusy) return;
+  calBusy=true;
+  try{
+    await post('/api/cal',{reset:1});
+    await loadCal();
+    $('calState').textContent='✓ 四路系数已回 1000、偏移已回 0';
+  }catch(e){ $('calState').textContent='恢复默认失败'; }
+  calBusy=false;
+}
+
+// ---------------- 风扇 ----------------
+let fanBusy=false;
+const FAN_MODES=['自动 · 按温度曲线','手动 · 固定占空比','关闭 · 过温仍强制转'];
+
+function fanLiveLine(f){
+  const tmp=f.tmp_ok?(Number(f.temp).toFixed(1)+' ℃'):'温度读不到（按起步占空比跑）';
+  const force=f.forced?' · <b style="color:#e04b6a">已过温，强制拉满</b>':'';
+  return '板温 '+tmp+' ｜ 实际占空比 <b>'+f.applied+'%</b> ｜ '+(FAN_MODES[f.mode]||'?')+force+
+         ' ｜ PWM GPIO'+f.pin+' @'+f.pwm_hz+'Hz';
+}
+
+async function refreshFan(){
+  try{
+    const f=await jfetch('/api/fan');
+    $('fanMode').value=String(f.mode);
+    $('fanManual').value=f.manual; $('fanMin').value=f.minp; $('fanMax').value=f.max;
+    $('fanStart').value=f.start; $('fanFull').value=f.full; $('fanFloor').value=f.floor;
+    $('fanLive').innerHTML=fanLiveLine(f);
+    $('fanState').textContent='已读取风扇设置';
+  }catch(e){ $('fanState').textContent='读取失败：设备没有响应'; }
+}
+
+async function saveFan(){
+  if(fanBusy) return;
+  const num=(id,lo,hi)=>{const v=Number($(id).value); return (!Number.isFinite(v)||v<lo||v>hi)?null:v;};
+  const manual=num('fanManual',0,100), minp=num('fanMin',0,100), max=num('fanMax',0,100),
+        start=num('fanStart',0,120), full=num('fanFull',0.1,150), floor=num('fanFloor',45,90);
+  if([manual,minp,max,start,full,floor].some(v=>v===null)){
+    $('fanState').textContent='有框为空或超出范围（占空比 0~100，温度见标签）'; return;
+  }
+  if(full<=start){ $('fanState').textContent='全速温度必须高于起始温度'; return; }
+  if(max<minp){ $('fanState').textContent='全速占空比不能低于起步占空比'; return; }
+  fanBusy=true; $('fanState').textContent='保存中…';
+  try{
+    const f=await post('/api/fan',{mode:+$('fanMode').value,manual,minp,max,start,full,floor});
+    $('fanLive').innerHTML=fanLiveLine(f);
+    $('fanState').textContent='✓ 已保存并立即生效（'+(FAN_MODES[f.mode]||'?')+'）';
+  }catch(e){ $('fanState').textContent='保存失败：参数被设备拒绝'; }
+  fanBusy=false;
+}
+
+// ---------------- 两张卡片的内容类型（V81） ----------------
+let cardData=null;
+
+async function loadCards(){
+  try{ cardData=await jfetch('/api/cards'); renderCards(); }
+  catch(e){ const el=$('cardState'); if(el) el.textContent='读取失败：设备没有响应'; }
+}
+
+function syncCardForm(){
+  $('c1dWrap').hidden = $('c1ty').value!=='1';
+  $('mgdWrap').hidden = $('mgty').value!=='1';
+  $('rotWrap').hidden = ($('c1ty').value!=='2' && $('mgty').value!=='2');
+}
+
+function pvLine(p){
+  if(!p) return '--';
+  if(p.kind==='days') return '「'+(p.title||'')+'」'+(p.num||'')+' 天 · '+(p.note||'');
+  return '「留言」'+(p.text||'')+'　'+(p.meta||'');
+}
+
+function renderCards(){
+  if(!cardData || !cardData.c1 || !$('c1ty')) return;
+  const c=cardData;
+  $('c1ty').value=String(c.c1.ty);
+  $('c1d').value=c.c1.d||'';
+  $('c1ti').value=c.c1.ti||'';
+  $('mgty').value=String(c.mg.ty);
+  $('mgd').value=c.mg.d||'';
+  $('mgti').value=c.mg.ti||'';
+  $('msgRot').value=c.rot?'1':'0';
+  $('msgIv').value=String(c.iv||60);
+  syncCardForm();
+  const pv=c.pv||{};
+  $('cardState').textContent='屏幕预览 → 第1卡片 '+pvLine(pv.c1)+'　·　第2卡片 '+pvLine(pv.mg)
+    +(c.rot?'（每 '+c.iv+' 秒轮换）':'');
+}
+
+async function saveCards(){
+  const body={c1ty:+$('c1ty').value, c1d:$('c1d').value||'', c1ti:$('c1ti').value.trim(),
+              mgty:+$('mgty').value, mgd:$('mgd').value||'', mgti:$('mgti').value.trim(),
+              rot:$('msgRot').value==='1'?1:0, iv:+$('msgIv').value};
+  $('cardState').textContent='正在保存…';
+  try{ cardData=await post('/api/cards',body); renderCards(); toast('✓ 已保存，屏幕立即生效'); }
+  catch(e){ $('cardState').textContent='保存失败'; toast('保存失败',true); }
+}
+
+$('c1ty').addEventListener('change',syncCardForm);
+$('mgty').addEventListener('change',syncCardForm);
+
+(async function init(){
+  try{ const s=await jfetch('/api/status');
+    if(s.ssid)$('ssid').value=s.ssid;
+    if(s.bl){$('bl').value=s.bl;setFill(s.bl);}
+    if(s.ann)$('ann').value=s.ann;          // 回显已保存的纪念日
+    if(s.msg)$('msg').value=s.msg;          // 回显已保存的留言
+  }catch(e){}
+  applyFilter(); loadOrder(); refreshMeas(); loadRefresh(); loadCards(); loadBcStyle();
+  refresh(); refreshWeather();  // 不自动扫描 WiFi：只有点“扫描”才扫
+  setInterval(refresh,3000);
+  setInterval(refreshWeather,4000);
+  setInterval(refreshMeas,2000);
+  // 协议面板：只在看这一栏时轮询（表头「当前协商」要跟着插拔变）
+  setInterval(()=>{ if(curTab==='settings'&&curSub==='proto'&&!protoBusy) loadProto(); },6000);
+  // 卡片面板：轮询一次，好让"屏幕现在显示"跟着轮换跳动
+})();
+</script>
+</body>
+</html>
